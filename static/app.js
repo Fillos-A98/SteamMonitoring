@@ -220,7 +220,9 @@ function gameArtwork(game, mode) {
   const wide = [
     [cdn + "capsule_616x353.jpg", "header"], [header, "header"], [cdn + "header.jpg", "header"],
   ];
-  const variants = isPodium ? [...portrait, ...wide, ...icons] : [...icons, ...wide];
+  const banner = [cdn + "library_hero.jpg", "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_hero.jpg"]
+    .map(url => [url, "header"]);
+  const variants = isPodium ? [...portrait, ...wide, ...icons, ...banner] : [...icons, ...wide, ...banner];
   const key = mode + "/" + id + "/" + (game.icon || "");
   const cached = artworkCache.get(key);
   const stored = variants.findIndex(([url]) => url === cached);

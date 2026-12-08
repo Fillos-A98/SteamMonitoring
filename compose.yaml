@@ -1,0 +1,13 @@
+services:
+  steam-dashboard:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HOST_PORT:-3000}:3000"
+    volumes:
+      - steam-data:/data
+    extra_hosts:
+      - host.docker.internal:host-gateway
+volumes:
+  steam-data:

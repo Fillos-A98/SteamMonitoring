@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steam · El Fill</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <p class="label">$ steam --profile</p>
+      <h1 id="profileName">El <span>Fill</span></h1>
+      <p id="profileInfo" class="muted">Завантаження профілю Steam…</p>
+      <a class="button" id="profileLink" href="https://steamcommunity.com/id/el-fillos/" target="_blank" rel="noopener noreferrer">Профіль Steam ↗</a>
+    </div>
+    <img id="avatar" class="avatar" alt="Аватар Steam" hidden>
+  </header>
+
+  <section class="card" aria-labelledby="overview">
+    <p class="label">// профіль Steam</p>
+    <h2 id="overview">Статистика</h2>
+    <div id="stats" class="stats"></div>
+    <p id="steamStatus" class="muted" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="leaderboard">
+    <div class="section-head">
+      <div><p class="label">// бібліотека</p><h2 id="leaderboard">Топ ігор</h2></div>
+      <label>Період <select id="period"><option value="total">За весь час</option><option value="recent">За 14 днів</option><option value="year">Цей рік</option></select></label>
+    </div>
+    <div id="games"></div>
+    <button id="more" type="button" hidden>Показати ще</button>
+  </section>
+
+  <section class="card" aria-labelledby="history">
+    <p class="label">// ігровий час</p>
+    <h2 id="history">Порівняння років</h2>
+    <div id="years"></div>
+  </section>
+
+  <div class="tools">
+    <section class="card" aria-labelledby="level">
+      <p class="label">// Steam Market</p>
+      <h2 id="level">Калькулятор рівня</h2>
+      <p id="xpStatus" class="muted"></p>
+      <div class="inputs">
+        <label>Рівнів додати<input id="levelDelta" type="number" min="1" max="10000" step="1" value="1"></label>
+        <label>Гра для набору<select id="cardGame"></select></label>
+        <button id="market" type="button">Отримати ціни</button>
+      </div>
+      <div id="levelResults"></div>
+      <p id="marketStatus" class="muted" role="status"></p>
+      <details id="prices" hidden><summary>Ціни карток</summary><ul id="cards"></ul></details>
+    </section>
+
+    <section class="card" aria-labelledby="hours">
+      <p class="label">// ігровий час</p>
+      <h2 id="hours">Калькулятор годин</h2>
+      <div class="inputs">
+        <label>Гра<select id="hourGame"></select></label>
+        <label>Ціль у годинах<input id="hourTarget" type="number" min="0" step="any" value="1000"></label>
+      </div>
+      <p id="hourResult" role="status"></p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="asf">
+    <p class="label">// ASF IPC</p>
+    <h2 id="asf">ArchiSteamFarm</h2>
+    <p id="asfStatus" class="muted"></p>
+    <div id="asfDetails"></div>
+    <h3>Журнал збоїв</h3>
+    <div id="incidents"></div>
+  </section>
+</main>
+</body>
+</html>

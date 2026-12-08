@@ -216,3 +216,21 @@ main { width: min(1080px, 100% - 38px); padding-top: clamp(26px, 8vw, 90px); }
 .podium-cover[data-art="portrait"] .podium-mark,.podium-cover[data-art="header"] .podium-mark { visibility: hidden; }
 .podium-rank { z-index: 2; top: 6px; left: 6px; bottom: auto; padding: 4px 6px; line-height: 1; color: var(--medal); border: 1px solid color-mix(in srgb,var(--medal) 44%, transparent); background: #140d1eea; border-radius: 99px; }
 .game img { border: 1px solid #d4b6ff30; border-radius: 7px; }
+
+/* The icon is a different shape from the capsule; frame it instead of stretching it. */
+.podium-cover[data-art="icon"] img {
+  inset: 18% 0 auto; width: 100%; height: 65%; opacity: 1; object-fit: contain; box-sizing: border-box;
+  padding: 16%; filter: drop-shadow(0 6px 10px #0b0517b3);
+}
+.podium-cover[data-art="icon"] .podium-mark { visibility: hidden; }
+.game-avatar {
+  position: relative; display: grid; place-items: center; flex: 0 0 76px; width: 76px; aspect-ratio: 460/215;
+  isolation: isolate; border: 1px solid #d4b6ff30; border-radius: 6px; overflow: hidden;
+  background: radial-gradient(at 80% 5%,#7b53a5,#291b3f 73%);
+}
+.game-avatar .podium-mark { font-size: .72rem; letter-spacing: .02em; }
+.game-avatar img { position: absolute; display: block; width: 100%; height: 100%; inset: 0; border: 0; border-radius: 0; opacity: 0; }
+.game-avatar[data-art="header"] img,.game-avatar[data-art="icon"] img { opacity: 1; }
+.game-avatar[data-art="icon"] img { object-fit: contain; background: transparent; padding: 2px; }
+.game-avatar[data-art="header"] .podium-mark,.game-avatar[data-art="icon"] .podium-mark { visibility: hidden; }
+@media (max-width:480px) { .game-avatar { flex-basis: 40px; width: 40px; } .game-avatar .podium-mark { font-size: .55rem; } }

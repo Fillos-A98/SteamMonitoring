@@ -122,9 +122,14 @@ def steam_snapshot():
         if "game_count" not in library:
             raise ValueError("Steam не відкрив бібліотеку профілю")
         recent_info = recent.result()["response"]
-        recent_minutes = {
-            game["appid"]: game["playtime_2weeks"] for game in recent_info.get("games", [])
-        }
+        recent_games = recent_info.get("games", [])
+        recent_minutes = {game["appid"]: game["playtime_2weeks"] for game in recent_games}
+        recent_icons = {game["appid"]: game.get("img_icon_url") for game in recent_games}
+    def icon_hash(game):
+        for value in (game.get("img_icon_url"), recent_icons.get(game["appid"])):
+            if isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{40}", value) and value.strip("0"):
+                return value.lower()
+        return None
     avatar_hosts = {"avatars.steamstatic.com", "avatars.akamai.steamstatic.com",
                     "avatars.fastly.steamstatic.com", "avatars.cloudflare.steamstatic.com"}
     games = [{
@@ -132,7 +137,7 @@ def steam_snapshot():
         "total": g["playtime_forever"], "recent": recent_minutes.get(
             g["appid"], g.get("playtime_2weeks", 0) if "total_count" in recent_info else g.get("playtime_2weeks")
         ),
-        "last": g.get("rtime_last_played"),
+        "last": g.get("rtime_last_played"), "icon": icon_hash(g),
     } for g in library.get("games", [])]
     return {
         "profile": {
@@ -347,7 +352,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.json(quote_set(int(parse_qs(url.query)["app"][0])))
             except (ValueError, KeyError, OSError):
                 self.json({"error": "Steam Market не повернув набір для цієї гри."}, 502)
-        elif url.path in {"/", "/app.js", "/style.css", "/deck.js", "/deck.css"}:
+        elif url.path in {"/", "/app.js", "/style.css"}:
             super().do_GET()
         else:
             self.send_error(404)

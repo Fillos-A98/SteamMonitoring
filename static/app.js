@@ -30,6 +30,8 @@ let marketRequest = 0;
 let marketPending = false;
 let selectedGames = "";
 let podiumSignature = "";
+let rowsSignature = "";
+const artworkCache = new Map();
 
 function el(tag, content, className) {
   const node = document.createElement(tag);
@@ -140,44 +142,62 @@ function paintPoster(section, id) {
   if (section.style.getPropertyValue("--poster-art") !== value) section.style.setProperty("--poster-art", value);
 }
 
+function gameArtwork(game, mode) {
+  const frame = el(mode === "podium" ? "div" : "span", undefined, mode === "podium" ? "podium-cover" : "game-avatar");
+  const initials = game.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2).map(word => [...word][0]).join("") || "✧";
+  const mark = el("span", initials.toLocaleUpperCase("uk"), "podium-mark");
+  mark.setAttribute("aria-hidden", "true");
+  frame.append(mark);
+  const header = gameCover(game.id);
+  frame.dataset.art = "fallback";
+  if (!header) return frame;
+  const id = String(game.id);
+  const cdn = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/";
+  const variants = [
+    ...(mode === "podium" ? [
+      [cdn + "library_600x900.jpg", "portrait"],
+      ["https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg", "portrait"],
+    ] : []),
+    [header, "header"],
+    [cdn + "header.jpg", "header"],
+    ...(/^[0-9a-f]{40}$/i.test(game.icon || "") ? [
+      ["https://media.steampowered.com/steamcommunity/public/images/apps/" + id + "/" + game.icon + ".jpg", "icon"],
+      ["https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/" + id + "/" + game.icon + ".jpg", "icon"],
+    ] : []),
+  ];
+  const key = mode + "/" + id + "/" + (game.icon || "");
+  const cached = artworkCache.get(key);
+  const stored = variants.findIndex(([url]) => url === cached);
+  if (stored > 0) variants.unshift(...variants.splice(stored, 1));
+  const cover = el("img");
+  let attempt = 0;
+  cover.alt = "";
+  cover.loading = "lazy";
+  cover.decoding = "async";
+  cover.addEventListener("load", () => {
+    frame.dataset.art = variants[attempt][1];
+    artworkCache.set(key, variants[attempt][0]);
+  });
+  cover.addEventListener("error", () => {
+    if (++attempt < variants.length) cover.src = variants[attempt][0];
+    else cover.remove();
+  });
+  cover.src = variants[0][0];
+  frame.append(cover);
+  return frame;
+}
+
 function gamePodium(leaders) {
   const podium = get("gamePodium");
-  const signature = JSON.stringify(leaders.map(({id, name, minutes}) => [id, name, minutes]));
+  const signature = JSON.stringify(leaders.map(({id, name, icon, minutes}) => [id, name, icon, minutes]));
   if (signature === podiumSignature) return;
   podiumSignature = signature;
   podium.hidden = !leaders.length;
   paintPoster(podium.closest("section"), leaders[0]?.id);
   podium.replaceChildren(...leaders.map((game, index) => {
     const entry = el("li");
-    const frame = el("div", undefined, "podium-cover");
-    const initials = game.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2).map(word => [...word][0]).join("") || "✧";
-    const mark = el("span", initials.toLocaleUpperCase("uk"), "podium-mark");
-    mark.setAttribute("aria-hidden", "true");
-    frame.append(mark);
-    const header = gameCover(game.id);
-    if (header) {
-      const id = String(game.id);
-      const variants = [
-        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/library_600x900.jpg",
-        "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg",
-        header,
-      ];
-      const cover = el("img");
-      let attempt = 0;
-      cover.alt = "";
-      cover.loading = "lazy";
-      cover.decoding = "async";
-      cover.addEventListener("load", () => { frame.dataset.art = attempt < 2 ? "portrait" : "header"; });
-      cover.addEventListener("error", () => {
-        attempt += 1;
-        if (attempt < variants.length) cover.src = variants[attempt];
-        else { cover.remove(); frame.dataset.art = "fallback"; }
-      });
-      cover.src = variants[attempt];
-      frame.append(cover);
-    }
-    const rank = el("span", "#" + (index + 1), "podium-rank");
-    frame.append(rank);
+    const frame = gameArtwork(game, "podium");
+    frame.append(el("span", "#" + (index + 1), "podium-rank"));
     const name = el("strong", game.name);
     name.title = game.name;
     entry.append(frame, name, el("span", hours(game.minutes), "podium-hours"));
@@ -194,20 +214,20 @@ function board() {
   gamePodium(values.slice(0, 3));
   get("more").hidden = values.length <= visible;
   if (!values.length) {
+    rowsSignature = "";
     show("games", el("p", !steam?.games ? "Бібліотека Steam поки недоступна."
       : period === "year" && !year?.games ? "Ще збираються знімки за цей рік."
       : period === "recent" && games.some(game => game.recent == null) ? "Steam не надав годин за цей період."
       : "За цей період немає ігрового часу.", "muted"));
     return;
   }
-  const rows = values.slice(3, visible).map((game, index) => {
+  const displayed = values.slice(3, visible);
+  const signature = JSON.stringify(displayed.map(({ id, name, icon, minutes }) => [id, name, icon, minutes]));
+  if (signature === rowsSignature) return;
+  rowsSignature = signature;
+  const rows = displayed.map((game, index) => {
     const item = el("div", undefined, "game");
-    const cover = el("img");
-    cover.alt = "";
-    cover.loading = "lazy";
-    cover.src = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + game.id + "/header.jpg";
-    cover.addEventListener("error", () => cover.remove(), { once: true });
-    item.append(cover, el("span", game.name));
+    item.append(gameArtwork(game, "row"), el("span", game.name));
     return [index + 4, item, hours(game.minutes)];
   });
   if (rows.length) show("games", table(["№", "Гра", "Час"], rows));

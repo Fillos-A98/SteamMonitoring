@@ -132,10 +132,10 @@
 .deck-mode [data-deck-active] > * { flex-shrink: 0; min-width: 0; }
 .deck-mode [data-deck-card="overview"] { --glow: #9563c8cc; }
 .deck-mode [data-deck-card="leaderboard"] { --glow: #7957899c; }
-.deck-mode [data-deck-card="history"] { --glow: #4a679db6; }
-.deck-mode [data-deck-card="level"] { --glow: #a54b8bc4; }
-.deck-mode [data-deck-card="hours"] { --glow: #376925ab; }
-.deck-mode [data-deck-card="asf"] { --glow: #30826fbf; }
+/* Keep the utilities quiet so the stats and controls stand out. */
+.deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="level"], [data-deck-card="hours"], [data-deck-card="asf"]) {
+  background: #15131a linear-gradient(180deg, #1b1822, #15131a 72%);
+}
 .deck-mode [data-deck-active] h2 { font-size: clamp(1.6rem,8vw,3.3rem); line-height: .98; }
 .deck-mode [data-deck-active] .stats { gap: 0; margin: 18px 0 0; }
 .deck-mode [data-deck-active] .stat { padding: 9px 5px; }

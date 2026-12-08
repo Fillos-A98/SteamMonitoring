@@ -147,77 +147,80 @@ function artBase(id) {
   return "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/";
 }
 
-function artHue(id) {
-  return ((Number(id) * 137) % 360 + 360) % 360 || 267;
+function steamIcons(id, hash) {
+  if (!/^[0-9a-f]{40}$/i.test(hash || "")) return [];
+  const path = "/steamcommunity/public/images/apps/" + id + "/" + hash + ".jpg";
+  return [
+    ["https://media.steampowered.com" + path, "icon"],
+    ["https://cdn.cloudflare.steamstatic.com" + path, "icon"],
+  ];
 }
 
-function loadLeaderImage(id) {
-  if (leaderCache.has(id)) return leaderCache.get(id);
+function loadLeaderImage(id, icon) {
+  const key = id + "/" + (icon || "");
+  if (leaderCache.has(key)) return leaderCache.get(key);
   const base = artBase(id);
   const legacy = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/";
-  const urls = [
+  const artwork = [
     base + "library_hero.jpg", legacy + "library_hero.jpg",
     base + "capsule_616x353.jpg", base + "header.jpg", gameCover(id),
     base + "library_600x900.jpg", legacy + "library_600x900.jpg",
-  ];
+  ].map(url => [url, "steam"]);
+  const sources = [...artwork, ...steamIcons(id, icon)];
   const result = new Promise(resolve => {
     const image = new Image();
     let index = 0;
-    image.onload = () => resolve(urls[index]);
+    image.onload = () => resolve(sources[index]);
     image.onerror = () => {
-      if (++index < urls.length) image.src = urls[index];
+      if (++index < sources.length) image.src = sources[index][0];
       else resolve(null);
     };
-    image.src = urls[0];
+    image.src = sources[0][0];
   });
-  leaderCache.set(id, result);
+  leaderCache.set(key, result);
   return result;
 }
 
 function paintLeader(section, game) {
   const id = game && gameCover(game.id) ? String(game.id) : "";
+  const icon = game?.icon || "";
+  const key = id + "/" + icon;
   const display = get("leaderScene");
   display.hidden = !id;
   display.textContent = id ? "Лідер періоду · " + game.name : "";
-  if (section.dataset.sceneGame === id) return;
+  if (section.dataset.sceneKey === key) return;
+  section.dataset.sceneKey = key;
   section.dataset.sceneGame = id;
-  section.dataset.scene = "graphic";
+  section.dataset.scene = "neutral";
   section.style.setProperty("--poster-art", "none");
-  section.style.setProperty("--scene-hue", String(id ? artHue(id) : 267));
   if (!id) return;
-  void loadLeaderImage(id).then(url => {
-    if (section.dataset.sceneGame !== id || !url) return;
+  void loadLeaderImage(id, icon).then(asset => {
+    if (section.dataset.sceneKey !== key || !asset) return;
+    const [url, source] = asset;
     section.style.setProperty("--poster-art", 'url("' + url + '")');
-    section.dataset.scene = "steam";
+    section.dataset.scene = source;
   });
 }
 
 function gameArtwork(game, mode) {
-  const frame = el(mode === "podium" ? "div" : "span", undefined, mode === "podium" ? "podium-cover" : "game-avatar");
-  const initials = game.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2).map(word => [...word][0]).join("") || "✧";
-  const mark = el("span", mode === "podium" ? game.name : initials.toLocaleUpperCase("uk"), "podium-mark");
-  frame.style.setProperty("--game-hue", String(artHue(game.id)));
-  mark.setAttribute("aria-hidden", "true");
-  frame.append(mark);
+  const isPodium = mode === "podium";
+  const frame = el(isPodium ? "div" : "span", undefined, isPodium ? "podium-cover" : "game-avatar");
+  const label = el("span", isPodium ? "Немає зображення" : "", "steam-art-label");
+  frame.append(label);
   const header = gameCover(game.id);
   frame.dataset.art = "fallback";
   if (!header) return frame;
   const id = String(game.id);
-  frame.dataset.game = id;
   const cdn = artBase(id);
-  const variants = [
-    ...(mode === "podium" ? [
-      [cdn + "library_600x900.jpg", "portrait"],
-      ["https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg", "portrait"],
-    ] : []),
-    [cdn + "capsule_616x353.jpg", "header"],
-    [header, "header"],
-    [cdn + "header.jpg", "header"],
-    ...(mode === "row" && /^[0-9a-f]{40}$/i.test(game.icon || "") ? [
-      ["https://media.steampowered.com/steamcommunity/public/images/apps/" + id + "/" + game.icon + ".jpg", "icon"],
-      ["https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/" + id + "/" + game.icon + ".jpg", "icon"],
-    ] : []),
+  const icons = steamIcons(id, game.icon);
+  const portrait = [
+    [cdn + "library_600x900.jpg", "portrait"],
+    ["https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg", "portrait"],
   ];
+  const wide = [
+    [cdn + "capsule_616x353.jpg", "header"], [header, "header"], [cdn + "header.jpg", "header"],
+  ];
+  const variants = isPodium ? [...portrait, ...wide, ...icons] : [...icons, ...wide];
   const key = mode + "/" + id + "/" + (game.icon || "");
   const cached = artworkCache.get(key);
   const stored = variants.findIndex(([url]) => url === cached);

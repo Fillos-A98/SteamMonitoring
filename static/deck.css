@@ -165,14 +165,12 @@
     radial-gradient(ellipse at 75% 23%,hsl(var(--scene-hue,267) 72% 47% / .40),transparent 65%),
     var(--poster-art,none);
 }
-.deck-mode .leaderboard-scene[data-scene="graphic"][data-deck-active] {
-  background-image: linear-gradient(180deg,#130d1bb3,#180e2588 42%,#100b17 96%),
-    repeating-linear-gradient(125deg,transparent 0 28px,#eed6ff1c 29px 30px,transparent 31px 78px),
-    radial-gradient(ellipse at 77% 24%,hsl(var(--scene-hue,267) 74% 44%),transparent 70%);
-}
 
-.deck-mode .leaderboard-scene[data-scene-game="4158970"][data-scene="graphic"][data-deck-active] {
-  background-image: linear-gradient(180deg,#180d1a90,#1b101a8c 53%,#100b17 95%), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23efc2ae%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2296%22%20opacity%3D%22.25%22%20stroke-dasharray%3D%223%209%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2278%22%20opacity%3D%22.2%22%2F%3E%3Cpath%20d%3D%22M77%2086h85l-9%2091a8%208%200%200%201-8%207H94a8%208%200%200%201-8-7zM69%2086h102l-6-13H76zm20%2037c20-16%2041%2016%2064%200m-42-51%2013-41h23M67%20143l-14%208m127-40%2018-6%22%2F%3E%3Cpath%20d%3D%22m98%2099%2015-7%208%2016-15%208zm30%2028%2014%202-2%2014-14-2zM61%2054l2%209%209%202-9%202-2%209-2-9-9-2%209-2zm118%2091%203%208%208%203-8%203-3%208-3-8-8-3%208-3z%22%20opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), radial-gradient(ellipse at 72% 23%,#68433f,transparent 70%);
-  background-repeat:no-repeat; background-size:cover,min(75vw,460px) auto,cover;
-  background-position:center,70% max(45px,12vh),center;
+.deck-mode .leaderboard-scene[data-scene="neutral"][data-deck-active] {
+  background-image: linear-gradient(145deg,#21182d,#100b17 80%);
+}
+.deck-mode .leaderboard-scene[data-scene="icon"][data-deck-active] {
+  background-image: linear-gradient(180deg,#180f2359,#100b17 94%), var(--poster-art), linear-gradient(145deg,#302341,#100b17 76%);
+  background-repeat: no-repeat; background-position: center, 91% 100px, center;
+  background-size: cover, auto, cover;
 }

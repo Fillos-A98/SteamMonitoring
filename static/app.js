@@ -21,7 +21,9 @@ const labels = {
 let steam;
 let years = [];
 let games = [];
-let visible = 10;
+const compact = matchMedia("(max-width: 480px)");
+const pageSize = () => compact.matches ? 5 : 10;
+let visible = pageSize();
 let market;
 const quotedSets = new Map();
 let marketRequest = 0;
@@ -320,8 +322,14 @@ async function refresh() {
   }
 }
 
-get("period").addEventListener("change", () => { visible = 10; board(); });
-get("more").addEventListener("click", () => { visible += 10; board(); });
+function resetBoard() {
+  visible = pageSize();
+  board();
+}
+
+compact.addEventListener("change", resetBoard);
+get("period").addEventListener("change", resetBoard);
+get("more").addEventListener("click", () => { visible += pageSize(); board(); });
 get("hourGame").addEventListener("change", hourCalc);
 get("hourTarget").addEventListener("input", hourCalc);
 get("levelDelta").addEventListener("input", levelCalc);

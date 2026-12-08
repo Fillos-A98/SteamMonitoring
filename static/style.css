@@ -58,4 +58,42 @@ summary { cursor: pointer; color: var(--lilac); }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 740px) { main { width: calc(100% - 28px); padding-top: 36px; } .tools { grid-template-columns: 1fr; gap: 0; } .card { padding: 16px; } }
+@media (max-width: 480px) {
+  main { width: calc(100% - 16px); padding: 14px 0 20px; }
+  .hero { gap: 10px; padding: 4px 4px 12px; }
+  .hero h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+  .avatar { width: 54px; }
+  .label { font-size: .7rem; margin-bottom: 4px; }
+  .muted { font-size: .8rem; margin-top: 5px; }
+  h2 { font-size: 1.15rem; }
+  h3 { font-size: .95rem; margin-top: 12px; }
+  .card { padding: 10px; margin-bottom: 8px; border-radius: 12px; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+  .stat { padding: 5px 6px; border-radius: 7px; }
+  .stat strong { font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .stat span { display: block; margin-top: 2px; font-size: .7rem; line-height: 1.25; }
+  .section-head { gap: 6px; }
+  .inputs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px; margin: 8px 0; }
+  .inputs input, .inputs select { width: 100%; }
+  .inputs button { grid-column: 1 / -1; justify-self: start; }
+  label { gap: 3px; font-size: .72rem; }
+  input, select, button, .button { padding: 5px 7px; min-height: 34px; border-radius: 7px; }
+  button, .button { font-size: .8rem; }
+  .button { margin-top: 6px; }
+  .table { margin-top: 6px; }
+  table { font-size: .76rem; }
+  th, td { padding: 5px 3px; overflow-wrap: anywhere; }
+  #games table { table-layout: fixed; }
+  #games th:first-child { width: 25px; }
+  #games th:last-child { width: 73px; }
+  .game { gap: 6px; min-width: 0; }
+  .game img { flex: 0 0 40px; width: 40px; }
+  .game span { min-width: 0; }
+  #years table, #levelResults table, #incidents table { table-layout: fixed; }
+  #years th:nth-child(2) { width: 48%; }
+  #levelResults th:first-child { width: 21%; }
+  #incidents th:first-child { width: 33%; }
+  #hourResult { font-size: .85rem; }
+  #more, details { margin-top: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

@@ -193,3 +193,26 @@ main { width: min(1080px, 100% - 38px); padding-top: clamp(26px, 8vw, 90px); }
   .game-podium { margin-top: 13px; }
   .poster-tally strong { letter-spacing: -.075em; }
 }
+
+/* Keep the real library artwork intact rather than cropping wide Steam headers. */
+.game-podium { column-gap: clamp(7px,2.1vw,20px); }
+.game-podium .podium-cover {
+  --medal: #ddc6ff; --ink: #2b2342; --light: #76589d;
+  aspect-ratio: 2/3;
+  isolation: isolate;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb,var(--medal) 50%,transparent);
+  background: radial-gradient(ellipse at 78% 13%,var(--light),transparent 66%),
+    repeating-linear-gradient(139deg,#fff0 0 17px,#f7e6ff15 17px 18px),var(--ink);
+  box-shadow: 0 10px 20px #09051060;
+}
+.game-podium li:first-child .podium-cover { --medal:#ffe1a5; --ink:#2f2135; --light:#9a744f; aspect-ratio: 2/3; transform: translateY(-4px); }
+.game-podium li:nth-child(3) .podium-cover { --medal:#f3c4a8; --ink:#30202c; --light:#965e61; }
+.podium-cover::after { content: ""; z-index: 1; position: absolute; inset: 0; background: linear-gradient(180deg,#110a25a8,transparent 31%,transparent 77%,#130b25a8); pointer-events: none; }
+.podium-cover img { z-index: 1; position: absolute; inset: 0; opacity: 0; }
+.podium-cover[data-art="portrait"] img,.podium-cover[data-art="header"] img { opacity: 1; }
+.podium-cover[data-art="header"] img { object-fit: contain; }
+.podium-mark { position: absolute; inset: 0; display: grid; place-items: center; font: 760 clamp(1.65rem,10vw,4.4rem)/1 ui-monospace,monospace; letter-spacing: -.1em; color: #fff1ffca; text-shadow: 0 2px 14px #1a103a; }
+.podium-cover[data-art="portrait"] .podium-mark,.podium-cover[data-art="header"] .podium-mark { visibility: hidden; }
+.podium-rank { z-index: 2; top: 6px; left: 6px; bottom: auto; padding: 4px 6px; line-height: 1; color: var(--medal); border: 1px solid color-mix(in srgb,var(--medal) 44%, transparent); background: #140d1eea; border-radius: 99px; }
+.game img { border: 1px solid #d4b6ff30; border-radius: 7px; }

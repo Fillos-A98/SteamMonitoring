@@ -108,8 +108,6 @@ function overview(error) {
     ? games.reduce((sum, game) => sum + game.recent, 0) : steam?.games?.length === 0 ? 0 : null;
   const total = steam?.games ? games.reduce((sum, game) => sum + game.total, 0) : null;
   text("posterHours", total == null ? "—" : number.format(total / 60));
-  const highlight = games.reduce((lead, game) => game.total > (lead?.total ?? 0) ? game : lead, null);
-  paintPoster(get("overview").closest("section"), highlight?.id);
   show("stats", (() => {
     const fragment = document.createDocumentFragment();
     for (const [label, value] of [
@@ -152,14 +150,31 @@ function gamePodium(leaders) {
   podium.replaceChildren(...leaders.map((game, index) => {
     const entry = el("li");
     const frame = el("div", undefined, "podium-cover");
-    const url = gameCover(game.id);
-    if (url) {
-      const image = el("img");
-      image.alt = "";
-      image.loading = "lazy";
-      image.src = url;
-      image.addEventListener("error", () => image.remove(), { once: true });
-      frame.append(image);
+    const initials = game.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2).map(word => [...word][0]).join("") || "✧";
+    const mark = el("span", initials.toLocaleUpperCase("uk"), "podium-mark");
+    mark.setAttribute("aria-hidden", "true");
+    frame.append(mark);
+    const header = gameCover(game.id);
+    if (header) {
+      const id = String(game.id);
+      const variants = [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/library_600x900.jpg",
+        "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg",
+        header,
+      ];
+      const cover = el("img");
+      let attempt = 0;
+      cover.alt = "";
+      cover.loading = "lazy";
+      cover.decoding = "async";
+      cover.addEventListener("load", () => { frame.dataset.art = attempt < 2 ? "portrait" : "header"; });
+      cover.addEventListener("error", () => {
+        attempt += 1;
+        if (attempt < variants.length) cover.src = variants[attempt];
+        else { cover.remove(); frame.dataset.art = "fallback"; }
+      });
+      cover.src = variants[attempt];
+      frame.append(cover);
     }
     const rank = el("span", "#" + (index + 1), "podium-rank");
     frame.append(rank);

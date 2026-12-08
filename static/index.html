@@ -6,8 +6,19 @@
 <title>Steam · El Fill</title>
 <link rel="stylesheet" href="/style.css?v=asf-ui-1">
 <script src="/app.js?v=asf-ui-1" defer></script>
+<link rel="stylesheet" href="/deck.css?v=1">
+<script src="/deck.js?v=1" defer></script>
 </head>
 <body>
+<nav id="deckBar" class="deck-bar" aria-label="Навігація карток" hidden>
+  <a id="deckBack" class="deck-control" href="/" aria-label="Повернутися на основну сторінку">‹ <span>Огляд</span></a>
+  <div class="deck-meta"><span id="deckCount"></span><strong id="deckName" aria-live="polite"></strong></div>
+  <div class="deck-nav">
+    <button id="deckPrev" class="deck-control" type="button" aria-label="Попередня картка">‹</button>
+    <button id="deckHint" class="deck-control deck-hint" type="button" aria-label="Вибрати картку" aria-haspopup="dialog">•••</button>
+    <button id="deckNext" class="deck-control" type="button" aria-label="Наступна картка">›</button>
+  </div>
+</nav>
 <main>
   <header class="hero">
     <div>
@@ -15,6 +26,7 @@
       <h1 id="profileName">El <span>Fill</span></h1>
       <p id="profileInfo" class="muted">Завантаження профілю Steam…</p>
       <a class="button" id="profileLink" href="https://steamcommunity.com/id/el-fillos/" target="_blank" rel="noopener noreferrer">Профіль Steam ↗</a>
+      <a class="button deck-link" id="deckLink" href="#cards/overview">Картки <span aria-hidden="true">▱</span></a>
     </div>
     <img id="avatar" class="avatar" alt="Аватар Steam" hidden>
   </header>
@@ -83,5 +95,18 @@
     </div>
   </section>
 </main>
+<dialog id="deckPicker" class="deck-picker" aria-labelledby="deckPickerTitle">
+  <header class="deck-picker-head">
+    <div><p class="label">// КАРТКИ STEAM</p><h2 id="deckPickerTitle">Вибери картку</h2></div>
+    <button id="deckClose" class="deck-control" type="button" aria-label="Закрити вибір">×</button>
+  </header>
+  <div id="deckRing" class="deck-ring"></div>
+  <div class="deck-picker-foot">
+    <button id="deckRingPrev" class="deck-control" type="button" aria-label="Прокрутити назад">‹</button>
+    <div aria-live="polite"><strong id="deckPicked"></strong><p id="deckDescription"></p></div>
+    <button id="deckRingNext" class="deck-control" type="button" aria-label="Прокрутити вперед">›</button>
+  </div>
+  <p class="deck-guide">Гортай кільце, торкнись потрібної картки</p>
+</dialog>
 </body>
 </html>

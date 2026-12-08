@@ -11,6 +11,9 @@
   const AUTO_DELAY = 10_000;
   const autoButton = find("deckAuto");
   const autoFill = find("deckAutoFill");
+  const fullscreenToggle = find("deckFullscreen");
+  const fullscreenStatus = find("deckFullscreenStatus");
+  const root = document.documentElement;
   const icons = ["◈", "≋", "◷", "↗", "◴", "✦"];
   const descriptions = ["Профіль і години", "Рейтинг за часом", "Порівняння років", "XP і ціни наборів", "Час до цілі", "Фарм і збої"];
   const cards = [...main.querySelectorAll("section.card")].map((card, i) => {
@@ -45,10 +48,56 @@
   let autoPlay = true;
   let autoTimer;
   let autoProgress;
+  let fullscreenPending = false;
+  let statusTimer;
   const wrap = i => (i + cards.length) % cards.length;
   const editable = "a,button,input,select,textarea,label,summary,[contenteditable]";
   const route = /^#cards(?:\/([a-z]+))?$/;
   const number = i => String(i + 1).padStart(2, "0");
+
+  const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+  function syncNative() {
+    const active = fullscreenElement() === root;
+    fullscreenToggle.setAttribute("aria-pressed", String(active));
+    fullscreenToggle.textContent = active ? "↙" : "⛶";
+    fullscreenToggle.title = active ? "Вийти з повного екрана" : "Повний екран браузера";
+  }
+
+  function showFullscreenFallback() {
+    if (!enabled) return;
+    clearTimeout(statusTimer);
+    fullscreenStatus.textContent = "Постери відкрито. Цей браузер не дозволив приховати свої панелі.";
+    fullscreenStatus.hidden = false;
+    statusTimer = setTimeout(() => { fullscreenStatus.hidden = true; }, 4200);
+  }
+
+  async function enterNative() {
+    if (!enabled || fullscreenElement() || fullscreenPending) return;
+    const request = document.fullscreenEnabled !== false && typeof root.requestFullscreen === "function"
+      ? root.requestFullscreen
+      : document.webkitFullscreenEnabled !== false && typeof root.webkitRequestFullscreen === "function"
+        ? root.webkitRequestFullscreen : null;
+    if (!request) { showFullscreenFallback(); return; }
+    fullscreenPending = true;
+    try {
+      await request.call(root);
+    } catch {
+      showFullscreenFallback();
+    } finally {
+      fullscreenPending = false;
+      syncNative();
+      if (!enabled) void exitNative();
+    }
+  }
+
+  async function exitNative() {
+    if (fullscreenPending || fullscreenElement() !== root) return;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!exit) return;
+    try { await exit.call(document); } catch { /* Browser controls can also exit fullscreen. */ }
+    syncNative();
+  }
 
   function scheduleAuto() {
     clearTimeout(autoTimer);
@@ -111,6 +160,9 @@
     animation?.cancel();
     document.documentElement.classList.remove("deck-mode");
     bar.hidden = true;
+    clearTimeout(statusTimer);
+    fullscreenStatus.hidden = true;
+    void exitNative();
     scheduleAuto();
   }
 
@@ -165,6 +217,16 @@
   find("deckRingNext").addEventListener("click", () => turnRing(1));
   find("deckClose").addEventListener("click", () => closePicker());
   hint.addEventListener("click", openPicker);
+  fullscreenToggle.addEventListener("click", () => {
+    if (fullscreenElement() === root) void exitNative();
+    else void enterNative();
+  });
+  document.addEventListener("fullscreenchange", syncNative);
+  document.addEventListener("webkitfullscreenchange", () => {
+    syncNative();
+    if (!enabled) void exitNative();
+  });
+  document.addEventListener("webkitfullscreenerror", showFullscreenFallback);
   autoButton.addEventListener("click", () => {
     autoPlay = !autoPlay;
     scheduleAuto();
@@ -182,11 +244,12 @@
     window.scrollTo(0, 0);
   });
   openLink.addEventListener("click", e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button > 0) return;
     e.preventDefault();
     history.pushState(history.state, "", "#cards/overview");
     syncRoute();
     find("deckBack").focus({ preventScroll: true });
+    void enterNative();
   });
   main.addEventListener("click", e => {
     if (!enabled || performance.now() < suppressClickUntil

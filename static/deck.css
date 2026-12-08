@@ -157,3 +157,13 @@
     repeating-radial-gradient(ellipse at 91% 33%,#e4c6ff16 0 1px, transparent 2px 20px),
     radial-gradient(ellipse at 87% 29%,#8453b3 0%,#392451 39%,#140e1e 75%);
 }
+
+.deck-fullscreen { font-size: 1rem; }
+.deck-fullscreen[aria-pressed="true"] { color: #eeccff; }
+.deck-fullscreen-status {
+  position: fixed; z-index: 6; left: 50%; bottom: max(12px,env(safe-area-inset-bottom));
+  transform: translateX(-50%); width: max-content; max-width: min(88vw,380px);
+  padding: 7px 11px; border: 1px solid var(--border); border-radius: 9px; background: #1b1425f2;
+  color: var(--text); font-size: .75rem; line-height: 1.35; text-align: center; pointer-events: none;
+}
+@media (max-width:350px) { .deck-fullscreen { min-width: 26px; padding-inline: 2px; } }

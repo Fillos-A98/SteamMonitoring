@@ -6,8 +6,8 @@
 <title>Steam · El Fill</title>
 <link rel="stylesheet" href="/style.css?v=avatar-3">
 <script src="/app.js?v=avatar-3" defer></script>
-<link rel="stylesheet" href="/deck.css?v=4">
-<script src="/deck.js?v=3" defer></script>
+<link rel="stylesheet" href="/deck.css?v=5">
+<script src="/deck.js?v=4" defer></script>
 </head>
 <body>
 <nav id="deckBar" class="deck-bar" aria-label="Навігація карток" hidden>
@@ -18,10 +18,12 @@
   </button>
   <div class="deck-nav">
     <button id="deckPrev" class="deck-control" type="button" aria-label="Попередня картка">‹</button>
+    <button id="deckFullscreen" class="deck-control deck-fullscreen" type="button" aria-label="Повний екран браузера" aria-pressed="false" title="Повний екран браузера">⛶</button>
     <button id="deckHint" class="deck-control deck-hint" type="button" aria-label="Вибрати картку" aria-haspopup="dialog">•••</button>
     <button id="deckNext" class="deck-control" type="button" aria-label="Наступна картка">›</button>
   </div>
 </nav>
+<p id="deckFullscreenStatus" class="deck-fullscreen-status" role="status" hidden></p>
 <main>
   <header class="hero">
     <div>

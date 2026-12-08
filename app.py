@@ -14,6 +14,8 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from theme_sync import FILES as THEME_FILES, load_bundle
+
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.getenv("DATA_DIR", ROOT / "data"))
 STEAM_ID = os.getenv("STEAM_ID", "76561199274714375")
@@ -386,6 +388,29 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def stylesheet(self, name, head_only=False):
+        bundle = load_bundle() if os.getenv("STEAM_THEME_SYNC", "1") == "1" else None
+        if bundle:
+            body = bundle["styles"][name].encode("utf-8")
+        else:
+            body = (ROOT / "static" / name).read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/css; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Steam-Theme-Revision", bundle["revision"] if bundle else "builtin")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(body)
+
+    def do_HEAD(self):
+        name = urlsplit(self.path).path[1:]
+        if name in THEME_FILES:
+            self.stylesheet(name, head_only=True)
+        else:
+            super().do_HEAD()
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/api/stats":
@@ -404,7 +429,9 @@ class Handler(SimpleHTTPRequestHandler):
                 self.json(quote_set(int(parse_qs(url.query)["app"][0])))
             except (ValueError, KeyError, OSError):
                 self.json({"error": "Steam Market не повернув набір для цієї гри."}, 502)
-        elif url.path in {"/", "/app.js", "/style.css", "/deck.js", "/deck.css"}:
+        elif url.path[1:] in THEME_FILES:
+            self.stylesheet(url.path[1:])
+        elif url.path in {"/", "/app.js", "/deck.js"}:
             super().do_GET()
         else:
             self.send_error(404)

@@ -1,5 +1,6 @@
 services:
   steam-dashboard:
+    image: steammonitoring-steam-dashboard:latest
     build: .
     restart: unless-stopped
     env_file: .env
@@ -7,7 +8,23 @@ services:
       - "${BIND_IP:-127.0.0.1}:${HOST_PORT:-3000}:3000"
     volumes:
       - steam-data:/data
+      - steam-theme:/theme:ro
     extra_hosts:
       - host.docker.internal:host-gateway
+  theme-sync:
+    image: steammonitoring-steam-dashboard:latest
+    pull_policy: never
+    profiles: ["theme-sync"]
+    command: ["python", "-B", "theme_sync.py"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - steam-theme:/theme
+    networks: [theme-egress]
 volumes:
   steam-data:
+  steam-theme:
+networks:
+  theme-egress:

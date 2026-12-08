@@ -108,3 +108,45 @@
   .deck-bar { gap: 4px; }
   .deck-control { min-width: 29px; padding-inline: 4px; }
 }
+
+/* In presentation mode the section is the canvas, not a floating card. */
+.deck-mode .deck-bar { z-index: 5; width: min(calc(100% - 22px), 700px); }
+.deck-mode main {
+  inset: 0; width: 100%; display: block; margin: 0; padding: 0;
+  transform-origin: 50% 48%;
+}
+.deck-picking main { transform: scale(.91); opacity: .40; }
+.deck-mode main::before, .deck-mode main::after { content: none; }
+.deck-mode [data-deck-active] {
+  --glow: #7144a7;
+  --poster-art: none;
+  height: 100%; width: 100%; max-height: none;
+  display: flex; flex-direction: column; justify-content: safe center;
+  padding: calc(max(10px,env(safe-area-inset-top)) + 51px) max(17px,calc((100vw - 650px) / 2)) max(17px,env(safe-area-inset-bottom));
+  margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  background-color: #120e1a;
+  background-image: linear-gradient(180deg,#100b18a3 0%,#150e2196 32%,#140e20ec 78%,#110d17 100%),
+    radial-gradient(ellipse at 72% 18%,var(--glow),transparent 70%), var(--poster-art);
+  background-size: cover,cover,cover; background-position: center,center,center;
+}
+.deck-mode [data-deck-active] > * { flex-shrink: 0; min-width: 0; }
+.deck-mode [data-deck-card="overview"] { --glow: #9563c8cc; }
+.deck-mode [data-deck-card="leaderboard"] { --glow: #7957899c; }
+.deck-mode [data-deck-card="history"] { --glow: #4a679db6; }
+.deck-mode [data-deck-card="level"] { --glow: #a54b8bc4; }
+.deck-mode [data-deck-card="hours"] { --glow: #376925ab; }
+.deck-mode [data-deck-card="asf"] { --glow: #30826fbf; }
+.deck-mode [data-deck-active] h2 { font-size: clamp(1.6rem,8vw,3.3rem); line-height: .98; }
+.deck-mode [data-deck-active] .stats { gap: 0; margin: 18px 0 0; }
+.deck-mode [data-deck-active] .stat { padding: 9px 5px; }
+.deck-mode [data-deck-active] .poster-tally { margin-top: clamp(14px,5vh,43px); }
+.deck-mode .deck-picker {
+  background: radial-gradient(ellipse at 50% 58%,#7650a34d,transparent 70%),#160f22ee;
+  border-radius: 28px; border-color: #d6b1ff2e;
+}
+.deck-mode .deck-option {
+  width: clamp(56px,22%,116px); height: auto; aspect-ratio: 1; border-radius: 50%;
+  border-color: #d6b1ff57; background: radial-gradient(circle at 38% 25%,#4e356a,#241732 78%);
+}
+.deck-mode .deck-option[aria-current="true"] { border-color: #e1b8ff; background: radial-gradient(circle at 38% 25%,#73478e,#39234c 78%); }
+.deck-mode .deck-option strong { max-width: 90%; overflow-wrap: anywhere; }

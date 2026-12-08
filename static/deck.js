@@ -78,7 +78,7 @@
     find("deckName").textContent = cards[index].title;
     if (!reduced.matches && direction && cards[index].card.animate) {
       animation = cards[index].card.animate([
-        { transform: "translate3d(" + direction * 11 + "%, 14px, 0) scale(.95) rotate(" + direction * 3 + "deg)", opacity: .52 },
+        { transform: "translate3d(" + direction * 6 + "%, 0, 0) scale(1.01)", opacity: .18 },
         { transform: "none", opacity: 1 },
       ], { duration: 390, easing: "cubic-bezier(.18,.78,.23,1)" });
     }

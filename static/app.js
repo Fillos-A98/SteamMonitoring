@@ -29,6 +29,7 @@ const quotedSets = new Map();
 let marketRequest = 0;
 let marketPending = false;
 let selectedGames = "";
+let podiumSignature = "";
 
 function el(tag, content, className) {
   const node = document.createElement(tag);
@@ -105,12 +106,15 @@ function overview(error) {
   }
   const recent = games.length && games.every(game => game.recent != null)
     ? games.reduce((sum, game) => sum + game.recent, 0) : steam?.games?.length === 0 ? 0 : null;
+  const total = steam?.games ? games.reduce((sum, game) => sum + game.total, 0) : null;
+  text("posterHours", total == null ? "—" : number.format(total / 60));
+  const highlight = games.reduce((lead, game) => game.total > (lead?.total ?? 0) ? game : lead, null);
+  paintPoster(get("overview").closest("section"), highlight?.id);
   show("stats", (() => {
     const fragment = document.createDocumentFragment();
     for (const [label, value] of [
       ["Рівень Steam", steam?.level], ["XP профілю", steam?.xp == null ? null : number.format(steam.xp)],
       ["Значки", steam?.badges], ["Ігри", steam?.games?.length],
-      ["За весь час", hours(steam?.games ? games.reduce((sum, game) => sum + game.total, 0) : null)],
       ["За 14 днів", hours(recent)], ["Цей рік", hours(yearTotal(years.find(row => row.year === currentYear)))],
     ]) {
       const card = el("div", undefined, "stat");
@@ -126,12 +130,53 @@ function yearTotal(row) {
   return row?.games ? Object.values(row.games).reduce((sum, value) => sum + value, 0) : null;
 }
 
+function gameCover(id) {
+  return /^\d{1,12}$/.test(String(id))
+    ? "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg"
+    : null;
+}
+
+function paintPoster(section, id) {
+  const url = gameCover(id);
+  const value = url ? 'url("' + url + '")' : "none";
+  if (section.style.getPropertyValue("--poster-art") !== value) section.style.setProperty("--poster-art", value);
+}
+
+function gamePodium(leaders) {
+  const podium = get("gamePodium");
+  const signature = JSON.stringify(leaders.map(({id, name, minutes}) => [id, name, minutes]));
+  if (signature === podiumSignature) return;
+  podiumSignature = signature;
+  podium.hidden = !leaders.length;
+  paintPoster(podium.closest("section"), leaders[0]?.id);
+  podium.replaceChildren(...leaders.map((game, index) => {
+    const entry = el("li");
+    const frame = el("div", undefined, "podium-cover");
+    const url = gameCover(game.id);
+    if (url) {
+      const image = el("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.src = url;
+      image.addEventListener("error", () => image.remove(), { once: true });
+      frame.append(image);
+    }
+    const rank = el("span", "#" + (index + 1), "podium-rank");
+    frame.append(rank);
+    const name = el("strong", game.name);
+    name.title = game.name;
+    entry.append(frame, name, el("span", hours(game.minutes), "podium-hours"));
+    return entry;
+  }));
+}
+
 function board() {
   const period = get("period").value;
   const year = years.find(row => row.year === currentYear);
   const values = games.map(game => ({
     ...game, minutes: period === "year" ? year?.games?.[game.id] : game[period],
   })).filter(game => game.minutes > 0).sort((a, b) => b.minutes - a.minutes);
+  gamePodium(values.slice(0, 3));
   get("more").hidden = values.length <= visible;
   if (!values.length) {
     show("games", el("p", !steam?.games ? "Бібліотека Steam поки недоступна."
@@ -140,7 +185,7 @@ function board() {
       : "За цей період немає ігрового часу.", "muted"));
     return;
   }
-  const rows = values.slice(0, visible).map((game, index) => {
+  const rows = values.slice(3, visible).map((game, index) => {
     const item = el("div", undefined, "game");
     const cover = el("img");
     cover.alt = "";
@@ -148,12 +193,23 @@ function board() {
     cover.src = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + game.id + "/header.jpg";
     cover.addEventListener("error", () => cover.remove(), { once: true });
     item.append(cover, el("span", game.name));
-    return [index + 1, item, hours(game.minutes)];
+    return [index + 4, item, hours(game.minutes)];
   });
-  show("games", table(["№", "Гра", "Час"], rows));
+  if (rows.length) show("games", table(["№", "Гра", "Час"], rows));
+  else get("games").replaceChildren();
 }
 
 function annual() {
+  const recorded = years.slice(0, 4).reverse().map(row => [row.year, yearTotal(row)]);
+  const max = Math.max(1, ...recorded.map(([, minutes]) => minutes ?? 0));
+  get("yearTrack").replaceChildren(...recorded.map(([year, minutes]) => {
+    const row = el("div", undefined, "year-mark");
+    const bar = el("span");
+    bar.style.setProperty("--share", minutes == null ? "0%" : (100 * minutes / max) + "%");
+    if (minutes == null) row.dataset.pending = "true";
+    row.append(el("strong", year), bar, el("span", minutes == null ? "Збір даних" : hours(minutes)));
+    return row;
+  }));
   if (!years.length) {
     show("years", el("p", "Історія з’явиться після збереження знімків бібліотеки або імпорту архіву.", "muted"));
     return;
@@ -166,15 +222,23 @@ function annual() {
 function hourCalc() {
   const game = games.find(game => String(game.id) === get("hourGame").value);
   const target = get("hourTarget");
+  const drawDial = percent => {
+    get("hourDial").style.setProperty("--dial", (percent ?? 0) + "%");
+    text("hourPercent", percent == null ? "—" : number.format(percent) + "%");
+  };
   if (!game || !target.value || !target.validity.valid) {
+    drawDial(null);
     text("hourResult", game ? "Вкажи ціль у годинах." : "Обери гру після завантаження бібліотеки.");
     return;
   }
   const remaining = Math.max(0, Math.ceil(target.valueAsNumber * 60 - game.total));
   if (!Number.isFinite(remaining) || Date.now() + remaining * 60000 > 8.64e15) {
+    drawDial(null);
     text("hourResult", "Вкажи меншу ціль у годинах.");
     return;
   }
+  const goal = target.valueAsNumber * 60;
+  drawDial(goal > 0 ? Math.max(0, Math.min(100, (game.total / goal) * 100)) : 100);
   const days = Math.floor(remaining / 1440);
   const rest = remaining % 1440;
   const duration = days + " дн " + Math.floor(rest / 60) + " год " + rest % 60 + " хв";
@@ -188,12 +252,21 @@ function xpAt(level) {
 }
 
 function levelCalc() {
-  if (steam?.xp == null) {
+  const meter = get("xpMeter");
+  if (steam?.xp == null || steam?.level == null) {
+    meter.hidden = true;
+    text("xpNext", "—");
     text("xpStatus", "Очікую XP профілю Steam.");
     get("levelResults").replaceChildren();
     return;
   }
   text("xpStatus", "Рівень " + steam.level + " · " + number.format(steam.xp) + " XP · 100 XP за звичайний значок");
+  const floor = xpAt(steam.level);
+  const ceiling = xpAt(steam.level + 1);
+  const short = Math.max(0, ceiling - steam.xp);
+  text("xpNext", number.format(short) + " XP");
+  meter.value = Math.max(0, Math.min(100, ((steam.xp - floor) / (ceiling - floor)) * 100));
+  meter.hidden = false;
   const input = get("levelDelta");
   const targets = [1, 5, 10];
   if (input.value && input.validity.valid) targets.push(input.valueAsNumber);
@@ -317,6 +390,8 @@ function asf(info) {
   const d = info?.details;
   const status = info?.status || "loading";
   const statusLabel = labels[status] || "Очікую стан ASF";
+  get("asfSignal").dataset.state = status;
+  paintPoster(get("asf").closest("section"), status === "online" ? d?.CardsFarmer?.CurrentGamesFarming?.[0]?.AppID : null);
   const badge = get("asfStatus");
   badge.dataset.state = status;
   if (badge.textContent !== statusLabel) badge.textContent = statusLabel;

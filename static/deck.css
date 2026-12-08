@@ -132,10 +132,6 @@
 .deck-mode [data-deck-active] > * { flex-shrink: 0; min-width: 0; }
 .deck-mode [data-deck-card="overview"] { --glow: #9563c8cc; }
 .deck-mode [data-deck-card="leaderboard"] { --glow: #7957899c; }
-/* Keep the utilities quiet so the stats and controls stand out. */
-.deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="level"], [data-deck-card="hours"], [data-deck-card="asf"]) {
-  background: #15131a linear-gradient(180deg, #1b1822, #15131a 72%);
-}
 .deck-mode [data-deck-active] h2 { font-size: clamp(1.6rem,8vw,3.3rem); line-height: .98; }
 .deck-mode [data-deck-active] .stats { gap: 0; margin: 18px 0 0; }
 .deck-mode [data-deck-active] .stat { padding: 9px 5px; }
@@ -151,11 +147,17 @@
 .deck-mode .deck-option[aria-current="true"] { border-color: #e1b8ff; background: radial-gradient(circle at 38% 25%,#73478e,#39234c 78%); }
 .deck-mode .deck-option strong { max-width: 90%; overflow-wrap: anywhere; }
 
-.deck-mode [data-deck-card="overview"] {
-  /* A violet orbital field, independent of the user's game library. */
+/* One orbital canvas; the utility screens use a quieter palette. */
+.deck-mode [data-deck-card="overview"],
+.deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="level"], [data-deck-card="hours"], [data-deck-card="asf"]) {
   background-image: linear-gradient(180deg,#110c19b3 0%,#1711232e 50%,#120d1a 100%),
-    repeating-radial-gradient(ellipse at 91% 33%,#e4c6ff16 0 1px, transparent 2px 20px),
-    radial-gradient(ellipse at 87% 29%,#8453b3 0%,#392451 39%,#140e1e 75%);
+    repeating-radial-gradient(ellipse at 91% 33%,var(--orbit-ring,#e4c6ff16) 0 1px, transparent 2px 20px),
+    radial-gradient(ellipse at 87% 29%,var(--orbit-glow,#8453b3) 0%,var(--orbit-mid,#392451) 39%,#140e1e 75%);
+}
+.deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="level"], [data-deck-card="hours"], [data-deck-card="asf"]) {
+  --orbit-ring: #e4c6ff12;
+  --orbit-glow: #67428e;
+  --orbit-mid: #2e203e;
 }
 
 /* The selected leader's official Steam artwork sets the scene. */

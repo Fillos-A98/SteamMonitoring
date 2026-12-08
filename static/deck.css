@@ -147,17 +147,16 @@
 .deck-mode .deck-option[aria-current="true"] { border-color: #e1b8ff; background: radial-gradient(circle at 38% 25%,#73478e,#39234c 78%); }
 .deck-mode .deck-option strong { max-width: 90%; overflow-wrap: anywhere; }
 
-/* One orbital canvas; the utility screens use a quieter palette. */
-.deck-mode [data-deck-card="overview"],
-.deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="level"], [data-deck-card="hours"], [data-deck-card="asf"]) {
+/* The overview keeps its rings; utility posters share a quieter diagonal wash. */
+.deck-mode [data-deck-card="overview"] {
   background-image: linear-gradient(180deg,#110c19b3 0%,#1711232e 50%,#120d1a 100%),
-    repeating-radial-gradient(ellipse at 91% 33%,var(--orbit-ring,#e4c6ff16) 0 1px, transparent 2px 20px),
-    radial-gradient(ellipse at 87% 29%,var(--orbit-glow,#8453b3) 0%,var(--orbit-mid,#392451) 39%,#140e1e 75%);
+    repeating-radial-gradient(ellipse at 91% 33%,#e4c6ff16 0 1px, transparent 2px 20px),
+    radial-gradient(ellipse at 87% 29%,#8453b3 0%,#392451 39%,#140e1e 75%);
 }
 .deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="level"], [data-deck-card="hours"], [data-deck-card="asf"]) {
-  --orbit-ring: #e4c6ff12;
-  --orbit-glow: #67428e;
-  --orbit-mid: #2e203e;
+  background-color: #120e1a;
+  background-image: radial-gradient(ellipse at 100% 0%, #68478d70 0%, transparent 66%),
+    linear-gradient(145deg, #302340 0%, #1d1728 44%, #120e1a 79%);
 }
 
 /* The selected leader's official Steam artwork sets the scene. */

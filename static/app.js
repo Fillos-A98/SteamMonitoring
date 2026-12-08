@@ -32,6 +32,7 @@ let selectedGames = "";
 let podiumSignature = "";
 let rowsSignature = "";
 const artworkCache = new Map();
+const leaderCache = new Map();
 
 function el(tag, content, className) {
   const node = document.createElement(tag);
@@ -142,25 +143,77 @@ function paintPoster(section, id) {
   if (section.style.getPropertyValue("--poster-art") !== value) section.style.setProperty("--poster-art", value);
 }
 
+function artBase(id) {
+  return "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/";
+}
+
+function artHue(id) {
+  return ((Number(id) * 137) % 360 + 360) % 360 || 267;
+}
+
+function loadLeaderImage(id) {
+  if (leaderCache.has(id)) return leaderCache.get(id);
+  const base = artBase(id);
+  const legacy = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/";
+  const urls = [
+    base + "library_hero.jpg", legacy + "library_hero.jpg",
+    base + "capsule_616x353.jpg", base + "header.jpg", gameCover(id),
+    base + "library_600x900.jpg", legacy + "library_600x900.jpg",
+  ];
+  const result = new Promise(resolve => {
+    const image = new Image();
+    let index = 0;
+    image.onload = () => resolve(urls[index]);
+    image.onerror = () => {
+      if (++index < urls.length) image.src = urls[index];
+      else resolve(null);
+    };
+    image.src = urls[0];
+  });
+  leaderCache.set(id, result);
+  return result;
+}
+
+function paintLeader(section, game) {
+  const id = game && gameCover(game.id) ? String(game.id) : "";
+  const display = get("leaderScene");
+  display.hidden = !id;
+  display.textContent = id ? "Лідер періоду · " + game.name : "";
+  if (section.dataset.sceneGame === id) return;
+  section.dataset.sceneGame = id;
+  section.dataset.scene = "graphic";
+  section.style.setProperty("--poster-art", "none");
+  section.style.setProperty("--scene-hue", String(id ? artHue(id) : 267));
+  if (!id) return;
+  void loadLeaderImage(id).then(url => {
+    if (section.dataset.sceneGame !== id || !url) return;
+    section.style.setProperty("--poster-art", 'url("' + url + '")');
+    section.dataset.scene = "steam";
+  });
+}
+
 function gameArtwork(game, mode) {
   const frame = el(mode === "podium" ? "div" : "span", undefined, mode === "podium" ? "podium-cover" : "game-avatar");
   const initials = game.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2).map(word => [...word][0]).join("") || "✧";
-  const mark = el("span", initials.toLocaleUpperCase("uk"), "podium-mark");
+  const mark = el("span", mode === "podium" ? game.name : initials.toLocaleUpperCase("uk"), "podium-mark");
+  frame.style.setProperty("--game-hue", String(artHue(game.id)));
   mark.setAttribute("aria-hidden", "true");
   frame.append(mark);
   const header = gameCover(game.id);
   frame.dataset.art = "fallback";
   if (!header) return frame;
   const id = String(game.id);
-  const cdn = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/";
+  frame.dataset.game = id;
+  const cdn = artBase(id);
   const variants = [
     ...(mode === "podium" ? [
       [cdn + "library_600x900.jpg", "portrait"],
       ["https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg", "portrait"],
     ] : []),
+    [cdn + "capsule_616x353.jpg", "header"],
     [header, "header"],
     [cdn + "header.jpg", "header"],
-    ...(/^[0-9a-f]{40}$/i.test(game.icon || "") ? [
+    ...(mode === "row" && /^[0-9a-f]{40}$/i.test(game.icon || "") ? [
       ["https://media.steampowered.com/steamcommunity/public/images/apps/" + id + "/" + game.icon + ".jpg", "icon"],
       ["https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/" + id + "/" + game.icon + ".jpg", "icon"],
     ] : []),
@@ -193,7 +246,7 @@ function gamePodium(leaders) {
   if (signature === podiumSignature) return;
   podiumSignature = signature;
   podium.hidden = !leaders.length;
-  paintPoster(podium.closest("section"), leaders[0]?.id);
+  paintLeader(podium.closest("section"), leaders[0]);
   podium.replaceChildren(...leaders.map((game, index) => {
     const entry = el("li");
     const frame = gameArtwork(game, "podium");

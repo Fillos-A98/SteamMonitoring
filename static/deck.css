@@ -158,19 +158,20 @@
     radial-gradient(ellipse at 87% 29%,#8453b3 0%,#392451 39%,#140e1e 75%);
 }
 
-/* Poster mode stays inside the current browser tab. */
+/* The selected leader's official Steam artwork sets the scene. */
 .deck-mode .leaderboard-scene[data-deck-active] {
-  background-color: hsl(var(--scene-hue,267) 42% 16%);
-  background-image: linear-gradient(180deg,#120b1dc4,#120c1bad 35%,#100b17ed 81%,#100b17),
-    radial-gradient(ellipse at 75% 23%,hsl(var(--scene-hue,267) 72% 47% / .40),transparent 65%),
+  padding-inline: max(17px,calc((100vw - 650px) / 2));
+  background-color: #140e1d;
+  background-image: linear-gradient(180deg,#110b18b8 0%,#110b1833 23%,#150d2170 47%,#100b17ed 82%,#100b17),
     var(--poster-art,none);
+  background-size: cover,cover;
+  background-position: center,center 24%;
+  background-repeat: no-repeat;
 }
-
+.deck-mode .leaderboard-scene[data-scene="portrait"][data-deck-active] {
+  background-size: cover, max(60%, 360px) auto;
+  background-position: center, center top;
+}
 .deck-mode .leaderboard-scene[data-scene="neutral"][data-deck-active] {
   background-image: linear-gradient(145deg,#21182d,#100b17 80%);
-}
-.deck-mode .leaderboard-scene[data-scene="icon"][data-deck-active] {
-  background-image: linear-gradient(180deg,#180f2359,#100b17 94%), var(--poster-art), linear-gradient(145deg,#302341,#100b17 76%);
-  background-repeat: no-repeat; background-position: center, 91% 100px, center;
-  background-size: cover, auto, cover;
 }

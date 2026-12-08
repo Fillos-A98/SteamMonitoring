@@ -29,6 +29,12 @@ MARKET_LOCK = threading.Lock()
 STATE = {}
 MARKET = {}
 FX = {}
+ART = {}
+ART_LOCK = threading.Lock()
+ART_REQUESTS = threading.BoundedSemaphore(3)
+ART_HOSTS = {f"shared.{cdn}.steamstatic.com" for cdn in ("akamai", "fastly", "cloudflare")} | {
+    "cdn.akamai.steamstatic.com", "cdn.cloudflare.steamstatic.com",
+}
 STEAM = "https://steamcommunity.com"
 PROFILE = f"{STEAM}/profiles/{STEAM_ID}"
 BOT_FIELDS = (
@@ -327,6 +333,46 @@ def quote_set(app):
         return result
 
 
+def store_art(app):
+    with LOCK:
+        games = (STATE.get("steam") or {}).get("games") or []
+        if not any(game["id"] == app for game in games):
+            return {}
+    with ART_LOCK:
+        cached = ART.get(app)
+        if cached and cached[0] > time.monotonic():
+            return cached[1]
+    if not ART_REQUESTS.acquire(blocking=False):
+        return {}
+    try:
+        payload = json.loads(read("https://store.steampowered.com/api/appdetails", {
+            "appids": app, "l": "english", "cc": "ua",
+        }))
+        data = (payload.get(str(app)) or {}).get("data") or {}
+        screenshots = data.get("screenshots") or []
+        fields = {
+            "background": data.get("background_raw"),
+            "screenshot": screenshots[0].get("path_full") if screenshots else None,
+            "header": data.get("header_image"),
+        }
+        result = {}
+        for field, url in fields.items():
+            if not isinstance(url, str) or not re.fullmatch(r"https://[a-z0-9.]+/[A-Za-z0-9_./-]+(?:\?t=\d+)?", url):
+                continue
+            if safe_url(url, ART_HOSTS) and f"/apps/{app}/" in urlsplit(url).path:
+                result[field] = url
+        ttl = 21600 if result else 600
+    except (ValueError, OSError, TypeError, AttributeError):
+        result, ttl = {}, 60
+    finally:
+        ART_REQUESTS.release()
+    with ART_LOCK:
+        if len(ART) >= 512:
+            ART.pop(next(iter(ART)))
+        ART[app] = (time.monotonic() + ttl, result)
+    return result
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "static"), **kwargs)
@@ -347,6 +393,12 @@ class Handler(SimpleHTTPRequestHandler):
                 data = dict(STATE)
             data["history"] = history()
             self.json(data)
+        elif url.path == "/api/art":
+            app = parse_qs(url.query).get("app", [""])[0]
+            if not re.fullmatch(r"[0-9]{1,12}", app):
+                self.json({}, 400)
+            else:
+                self.json(store_art(int(app)))
         elif url.path == "/api/market":
             try:
                 self.json(quote_set(int(parse_qs(url.query)["app"][0])))

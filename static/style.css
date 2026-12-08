@@ -55,7 +55,6 @@ td:last-child, th:last-child { text-align: right; }
 .game img { width: 76px; aspect-ratio: 460 / 215; border-radius: 5px; background: var(--surface); object-fit: cover; }
 #more, details { margin-top: 14px; }
 summary { cursor: pointer; color: var(--lilac); }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 740px) { main { width: calc(100% - 28px); padding-top: 36px; } .tools { grid-template-columns: 1fr; gap: 0; } .card { padding: 16px; } }
 @media (max-width: 480px) {
@@ -97,3 +96,34 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   #more, details { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* ASF, using the dashboard's existing surfaces and palette. */
+.asf-heading, .asf-meta, .asf-event-title { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
+.asf-meta { margin-top: 10px; color: var(--lilac); }
+.asf-meta:has(p:empty + p:empty), .asf-meta p:empty { display: none; }
+.asf-badge, .asf-count { display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--lilac); font-size: .75rem; }
+.asf-badge::before { content: ""; width: .45rem; height: .45rem; flex: 0 0 auto; border-radius: 50%; background: currentColor; }
+.asf-badge[data-state="online"] { color: #a8e4bd; background: rgba(108,190,140,.11); border-color: rgba(168,228,189,.25); }
+.asf-badge:is([data-state="ipc"], [data-state="disconnected"], [data-state="mismatch"]) { color: #f5b6a4; background: rgba(245,155,124,.08); border-color: rgba(245,182,164,.25); }
+.asf-caption { color: var(--muted); font-size: .8rem; }
+.asf-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.asf-tile, .asf-list, .asf-empty { padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(16,13,22,.22); min-width: 0; }
+.asf-tile dt { color: var(--muted); font-size: .76rem; line-height: 1.3; }
+.asf-tile dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.asf-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.asf-list h4 { margin: 0 0 4px; font-size: .9rem; }
+.asf-list ul, .asf-incidents { margin: 4px 0 0; padding: 0; list-style: none; }
+.asf-list li { display: flex; justify-content: space-between; align-items: start; gap: 6px; }
+.asf-list li + li, .asf-incidents li + li { border-top: 1px solid var(--border); }
+.asf-list li, .asf-incidents li { padding: 7px 0; overflow-wrap: anywhere; }
+.asf-count { white-space: nowrap; flex: 0 0 auto; }
+.asf-extra { margin-top: 12px; font-size: .85rem; }
+.asf-divider { margin-top: 16px; border-top: 1px solid var(--border); }
+.asf-divider h3 { margin: 12px 0 8px; font-size: 1rem; }
+.asf-empty { color: var(--muted); font-size: .85rem; }
+@media (max-width: 480px) {
+  .asf-tile, .asf-list, .asf-empty { padding: 7px; }
+  .asf-tile dt { font-size: .7rem; }
+  .asf-tile dd { font-size: .83rem; }
+  .asf-lists { grid-template-columns: 1fr; }
+}

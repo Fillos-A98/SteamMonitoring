@@ -281,23 +281,109 @@ async function marketQuote() {
   }
 }
 
-function asf(info) {
-  text("asfStatus", info ? [info.name, labels[info.status], stamp(info.at)].filter(Boolean).join(" · ")
-    : "Очікую стан ASF.");
-  const wasOpen = get("asfDetails").querySelector("details")?.open;
-  get("asfDetails").replaceChildren();
-  if (info?.details) {
-    const details = el("details");
-    details.open = Boolean(wasOpen);
-    details.append(el("summary", "Дані бота та фарму"), el("pre", JSON.stringify(info.details, null, 2)));
-    get("asfDetails").append(details);
+function asfMetric(label, value) {
+  const tile = el("div", undefined, "asf-tile");
+  tile.append(el("dt", label), el("dd", value));
+  return tile;
+}
+
+function asfGameList(title, entries, empty) {
+  const section = el("section", undefined, "asf-list");
+  section.append(el("h4", title));
+  if (!entries?.length) {
+    section.append(el("p", entries ? empty : "Немає даних.", "asf-caption"));
+    return section;
   }
-  const rows = (info?.incidents || []).map(([start, end, status]) => [
-    labels[status] || status, stamp(start), end ? stamp(end) : "Триває",
-    Math.round(((end ?? Date.now() / 1000) - start) / 60) + " хв",
-  ]);
-  show("incidents", rows.length ? table(["Подія", "Початок", "Кінець", "Тривалість"], rows)
-    : el("p", info?.status === "unconfigured" ? "Журнал доступний після підключення ASF." : "Збоїв не записано.", "muted"));
+  const list = el("ul");
+  for (const game of entries) {
+    const item = el("li");
+    const label = game.GameName || (game.AppID ? "App " + game.AppID : "Назва недоступна");
+    const title = el("span", label);
+    const specifics = [
+      Number.isFinite(game.HoursPlayed) ? number.format(game.HoursPlayed) + " год" : null,
+      Number.isFinite(game.BadgeLevel) ? "значок " + game.BadgeLevel : null,
+    ].filter(Boolean).join(" · ");
+    const gameInfo = el("div");
+    gameInfo.append(title);
+    if (specifics) gameInfo.append(el("p", specifics, "asf-caption"));
+    item.append(gameInfo, el("span", Number.isFinite(game.CardsRemaining) ? game.CardsRemaining + " карт." : "—", "asf-count"));
+    list.append(item);
+  }
+  section.append(list);
+  return section;
+}
+
+function asf(info) {
+  const d = info?.details;
+  const status = info?.status || "loading";
+  const statusLabel = labels[status] || "Очікую стан ASF";
+  const badge = get("asfStatus");
+  badge.dataset.state = status;
+  if (badge.textContent !== statusLabel) badge.textContent = statusLabel;
+  const identity = [...new Set([d?.BotName || info?.name, d?.Nickname].filter(Boolean))];
+  text("asfBot", identity.join(" · "));
+  text("asfChecked", info?.at ? "Перевірено: " + stamp(info.at) : "");
+  const details = get("asfDetails");
+  const wasOpen = details.querySelector("details")?.open;
+  details.replaceChildren();
+  if (d) {
+    const available = status === "online";
+    const farm = d.CardsFarmer;
+    const active = available && Array.isArray(farm?.CurrentGamesFarming) ? farm.CurrentGamesFarming : null;
+    const queue = available && Array.isArray(farm?.GamesToFarm) ? farm.GamesToFarm : null;
+    const farmStatus = !available ? "Недоступно" : farm?.Paused === true ? "На паузі"
+      : farm?.NowFarming === true ? "Фармить картки" : farm?.NowFarming === false ? "Не фармить" : "Немає даних";
+    const duration = available && farm?.NowFarming && typeof farm.TimeRemaining === "string"
+      ? farm.TimeRemaining : "—";
+    const metrics = el("dl", undefined, "asf-metrics");
+    metrics.append(asfMetric("Фарм карток", farmStatus),
+      asfMetric("Ігор у черзі", queue ? number.format(queue.length) : "—"),
+      asfMetric("Час до завершення", duration));
+    const lists = el("div", undefined, "asf-lists");
+    lists.append(asfGameList("Зараз у фармі", active, "Зараз нічого не фармиться."),
+      asfGameList("Черга фарму", queue, "Черга порожня."));
+    details.append(metrics, lists);
+
+    const displayBool = value => value === true ? "Так" : value === false ? "Ні" : null;
+    const walletCode = { 1: "USD", 2: "GBP", 3: "EUR", 18: "UAH" }[d.WalletCurrency];
+    const extra = [
+      ["Автопідключення", displayBool(d.KeepRunning)],
+      ["Steam Guard у боті", displayBool(d.HasMobileAuthenticator)],
+      ["Гра доступна", displayBool(d.PlayingPossible)],
+      ["Бібліотека заблокована", displayBool(d.IsLibraryLocked)],
+      ["Обліковий запис обмежений", displayBool(d.IsAccountLimited ?? d.IsLimitedUser)],
+      ["Обліковий запис заблокований", displayBool(d.IsLockedUser)],
+      ["Гаманець Steam", available && walletCode && Number.isFinite(d.WalletBalance)
+        ? money(d.WalletBalance / 100, walletCode) : null],
+    ].filter(([, value]) => value != null);
+    if (extra.length) {
+      const more = el("details", undefined, "asf-extra");
+      more.open = Boolean(wasOpen);
+      const grid = el("dl", undefined, "asf-metrics");
+      grid.append(...extra.map(([label, value]) => asfMetric(label, value)));
+      more.append(el("summary", "Деталі бота"), grid);
+      details.append(more);
+    }
+  }
+
+  const incidents = info?.incidents || [];
+  if (!incidents.length) {
+    show("incidents", el("p", !info ? "Очікую журнал ASF."
+      : status === "unconfigured" ? "Журнал доступний після підключення ASF."
+      : "Збоїв не записано.", "asf-empty"));
+    return;
+  }
+  const list = el("ul", undefined, "asf-incidents");
+  for (const [start, end, kind] of incidents) {
+    const row = el("li");
+    const headline = el("div", undefined, "asf-event-title");
+    const minutes = Math.max(0, Math.round(((end ?? Date.now() / 1000) - start) / 60));
+    headline.append(el("strong", labels[kind] || kind), el("span", end != null ? minutes + " хв" : "Триває · " + minutes + " хв", "asf-count"));
+    const time = el("p", "Початок: " + stamp(start) + (end != null ? " · Кінець: " + stamp(end) : ""), "asf-caption");
+    row.append(headline, time);
+    list.append(row);
+  }
+  show("incidents", list);
 }
 
 async function refresh() {

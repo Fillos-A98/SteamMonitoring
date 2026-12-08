@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steam · El Fill</title>
-<link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=asf-ui-1">
+<script src="/app.js?v=asf-ui-1" defer></script>
 </head>
 <body>
 <main>
@@ -67,13 +67,20 @@
     </section>
   </div>
 
-  <section class="card" aria-labelledby="asf">
-    <p class="label">// ASF IPC</p>
-    <h2 id="asf">ArchiSteamFarm</h2>
-    <p id="asfStatus" class="muted"></p>
+  <section class="card asf" aria-labelledby="asf">
+    <div class="asf-heading">
+      <div><p class="label">// моніторинг бота</p><h2 id="asf">ArchiSteamFarm</h2></div>
+      <span id="asfStatus" class="asf-badge" role="status">Завантаження</span>
+    </div>
+    <div class="asf-meta">
+      <p id="asfBot"></p>
+      <p id="asfChecked" class="asf-caption"></p>
+    </div>
     <div id="asfDetails"></div>
-    <h3>Журнал збоїв</h3>
-    <div id="incidents"></div>
+    <div class="asf-divider">
+      <h3>Журнал збоїв</h3>
+      <div id="incidents"></div>
+    </div>
   </section>
 </main>
 </body>

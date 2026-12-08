@@ -8,6 +8,9 @@
   const openLink = find("deckLink");
   const hint = find("deckHint");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const AUTO_DELAY = 10_000;
+  const autoButton = find("deckAuto");
+  const autoFill = find("deckAutoFill");
   const icons = ["◈", "≋", "◷", "↗", "◴", "✦"];
   const descriptions = ["Профіль і години", "Рейтинг за часом", "Порівняння років", "XP і ціни наборів", "Час до цілі", "Фарм і збої"];
   const cards = [...main.querySelectorAll("section.card")].map((card, i) => {
@@ -39,10 +42,30 @@
   let wheelLockUntil = 0;
   let animation;
   let ringFocus = false;
+  let autoPlay = true;
+  let autoTimer;
+  let autoProgress;
   const wrap = i => (i + cards.length) % cards.length;
   const editable = "a,button,input,select,textarea,label,summary,[contenteditable]";
   const route = /^#cards(?:\/([a-z]+))?$/;
   const number = i => String(i + 1).padStart(2, "0");
+
+  function scheduleAuto() {
+    clearTimeout(autoTimer);
+    autoProgress?.cancel();
+    autoButton.setAttribute("aria-pressed", String(autoPlay));
+    const focused = document.activeElement;
+    const editing = cards[index].card.contains(focused)
+      && focused.matches("input,select,textarea,[contenteditable]");
+    if (!enabled || !autoPlay || dialog.open || document.hidden || editing) return;
+    if (!reduced.matches && autoFill.animate) {
+      autoProgress = autoFill.animate(
+        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+        { duration: AUTO_DELAY, easing: "linear", fill: "forwards" }
+      );
+    }
+    autoTimer = setTimeout(() => next(1), AUTO_DELAY);
+  }
 
   function show(indexToShow, direction = 0) {
     animation?.cancel();
@@ -59,6 +82,7 @@
         { transform: "none", opacity: 1 },
       ], { duration: 390, easing: "cubic-bezier(.18,.78,.23,1)" });
     }
+    scheduleAuto();
   }
 
   function updateRoute() {
@@ -87,6 +111,7 @@
     animation?.cancel();
     document.documentElement.classList.remove("deck-mode");
     bar.hidden = true;
+    scheduleAuto();
   }
 
   function setRing(selected) {
@@ -118,6 +143,7 @@
     animation?.cancel();
     document.documentElement.classList.add("deck-picking");
     dialog.showModal();
+    scheduleAuto();
     find("deckClose").focus({ preventScroll: true });
   }
 
@@ -130,6 +156,7 @@
     dialog.close();
     document.documentElement.classList.remove("deck-picking");
     hint.focus({ preventScroll: true });
+    scheduleAuto();
   }
 
   find("deckPrev").addEventListener("click", () => next(-1));
@@ -138,6 +165,15 @@
   find("deckRingNext").addEventListener("click", () => turnRing(1));
   find("deckClose").addEventListener("click", () => closePicker());
   hint.addEventListener("click", openPicker);
+  autoButton.addEventListener("click", () => {
+    autoPlay = !autoPlay;
+    scheduleAuto();
+  });
+  document.addEventListener("visibilitychange", scheduleAuto);
+  main.addEventListener("focusin", scheduleAuto);
+  main.addEventListener("focusout", () => queueMicrotask(scheduleAuto));
+  main.addEventListener("scroll", () => { if (enabled) scheduleAuto(); }, { capture: true, passive: true });
+  main.addEventListener("pointerdown", () => { if (enabled) scheduleAuto(); }, { passive: true });
   find("deckBack").addEventListener("click", e => {
     e.preventDefault();
     history.replaceState(history.state, "", location.pathname + location.search);

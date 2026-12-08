@@ -6,13 +6,16 @@
 <title>Steam · El Fill</title>
 <link rel="stylesheet" href="/style.css?v=asf-ui-1">
 <script src="/app.js?v=asf-ui-1" defer></script>
-<link rel="stylesheet" href="/deck.css?v=1">
-<script src="/deck.js?v=1" defer></script>
+<link rel="stylesheet" href="/deck.css?v=2">
+<script src="/deck.js?v=2" defer></script>
 </head>
 <body>
 <nav id="deckBar" class="deck-bar" aria-label="Навігація карток" hidden>
   <a id="deckBack" class="deck-control" href="/" aria-label="Повернутися на основну сторінку">‹ <span>Огляд</span></a>
-  <div class="deck-meta"><span id="deckCount"></span><strong id="deckName" aria-live="polite"></strong></div>
+  <button type="button" class="deck-meta" id="deckAuto" aria-label="Автогортання карток" aria-pressed="true" title="Автогортання: пауза або відновлення">
+    <span id="deckCount"></span><strong id="deckName"></strong>
+    <span class="deck-progress" aria-hidden="true"><i id="deckAutoFill"></i></span>
+  </button>
   <div class="deck-nav">
     <button id="deckPrev" class="deck-control" type="button" aria-label="Попередня картка">‹</button>
     <button id="deckHint" class="deck-control deck-hint" type="button" aria-label="Вибрати картку" aria-haspopup="dialog">•••</button>

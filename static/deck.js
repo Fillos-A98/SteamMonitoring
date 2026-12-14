@@ -11,28 +11,35 @@
   const AUTO_DELAY = 10_000;
   const autoButton = find("deckAuto");
   const autoFill = find("deckAutoFill");
-  const icons = ["◈", "≋", "◷", "↗", "◴", "✦"];
-  const descriptions = ["Профіль і години", "Рейтинг за часом", "Порівняння років", "XP і ціни наборів", "Час до цілі", "Фарм і збої"];
-  const cards = [...main.querySelectorAll("section.card")].map((card, i) => {
-    const id = card.getAttribute("aria-labelledby");
-    card.dataset.deckCard = id;
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = "deck-option";
-    const symbol = document.createElement("span");
-    symbol.className = "deck-icon";
-    symbol.setAttribute("aria-hidden", "true");
-    symbol.textContent = icons[i];
-    const title = document.createElement("strong");
-    title.textContent = find(id).textContent;
-    item.append(symbol, title);
-    item.addEventListener("click", () => {
-      if (performance.now() < suppressClickUntil) return;
-      closePicker(i);
+  const posters = new Map([
+    ["overview", { icon: "◈", description: "Профіль і години" }],
+    ["leaderboard", { icon: "≋", description: "Рейтинг за часом" }],
+    ["history", { icon: "◷", description: "Порівняння років" }],
+    ["asf", { icon: "✦", description: "Фарм і збої" }],
+  ]);
+  const cards = [...main.querySelectorAll("section.card")]
+    .filter(card => posters.has(card.getAttribute("aria-labelledby")))
+    .map((card, i) => {
+      const id = card.getAttribute("aria-labelledby");
+      const { icon, description } = posters.get(id);
+      card.dataset.deckCard = id;
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "deck-option";
+      const symbol = document.createElement("span");
+      symbol.className = "deck-icon";
+      symbol.setAttribute("aria-hidden", "true");
+      symbol.textContent = icon;
+      const title = document.createElement("strong");
+      title.textContent = find(id).textContent;
+      item.append(symbol, title);
+      item.addEventListener("click", () => {
+        if (performance.now() < suppressClickUntil) return;
+        closePicker(i);
+      });
+      ring.append(item);
+      return { card, id, item, title: title.textContent, description };
     });
-    ring.append(item);
-    return { card, id, item, title: title.textContent };
-  });
 
   let index = 0;
   let cursor = 0;
@@ -102,8 +109,9 @@
       enabled = true;
       document.documentElement.classList.add("deck-mode");
       bar.hidden = false;
-      let selected = cards.findIndex(card => card.id === match[1]);
+      const selected = cards.findIndex(card => card.id === match[1]);
       show(selected < 0 ? 0 : selected);
+      if (match[1] && selected < 0) updateRoute();
       return;
     }
     if (dialog.open) closePicker();
@@ -128,7 +136,7 @@
       item.setAttribute("aria-current", i === cursor ? "true" : "false");
     });
     find("deckPicked").textContent = cards[cursor].title;
-    find("deckDescription").textContent = descriptions[cursor];
+    find("deckDescription").textContent = cards[cursor].description;
   }
 
   function turnRing(direction) {

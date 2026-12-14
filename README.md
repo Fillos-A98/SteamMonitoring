@@ -47,10 +47,13 @@ SQLite зберігається в томі `steam-data`.
 
 Сторінка відображає стан, дані бота та чергу фарму. Журнал фіксує втрату зв’язку бота зі Steam та недоступність IPC. Якщо моніторинг переривається разом із сервером, після відновлення журнал показує розрив і, за зміною boot ID, перезапуск хоста. Причину перезапуску (живлення, ручний рестарт тощо) можна підтвердити зовнішнім джерелом. Час подій приблизний, із точністю до інтервалу опитування.
 
-## Автооновлення оформлення
+## Manual deployment after each change
 
-Окрема гілка `deploy-ui` публікує тільки `static/style.css` і `static/deck.css`. Звичайний push у `main` не змінює оформлення на сервері. Коли обидва файли перевірено, пересунь `deploy-ui` на потрібний коміт, не переписуючи історію.
+Commit and push to main. Then, on arch-server, run:
 
-Запуск: `docker compose --profile theme-sync up -d --build`. Сервіс `theme-sync` раз на дві хвилини перевіряє гілку. Він не отримує `.env`, Docker socket чи базу даних; оновлює тільки окремий том зі стилями. Обидва файли перемикаються разом, а за помилки лишається попередня версія. Заголовок `X-Steam-Theme-Revision` на CSS показує застосований коміт. Зміни HTML, JavaScript і сервера встановлюються вручну.
+~~~sh
+git pull --ff-only origin main
+sudo docker compose up -d --build steam-dashboard
+~~~
 
-Пауза: `docker compose --profile theme-sync stop theme-sync`. Щоб повернутися до вбудованих стилів, додай `STEAM_THEME_SYNC=0` до `.env` і виконай `docker compose up -d steam-dashboard`.
+This changes how code is deployed, not how Steam statistics refresh.

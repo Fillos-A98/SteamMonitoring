@@ -171,10 +171,17 @@
 .deck-stage[data-scene="history"] {
   background: linear-gradient(155deg,#21182e,#15101f 58%,#110d19);
 }
-.deck-stage[data-scene="history"]::before {
+.deck-stage[data-scene="history"]::before, .deck-stage[data-scene="history"]::after {
   content: ""; position: absolute; width: clamp(180px,86vw,435px); aspect-ratio: 4 / 3;
   top: clamp(54px,9dvh,130px); left: 50%; translate: -50% 0;
-  background: center / contain no-repeat url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20360%22%20fill%3D%22none%22%3E%0A%3Cpath%20d%3D%22M58%2088V53h35m294%200h35v35m0%20184v35h-35m-294%200H58v-35%22%20stroke%3D%22%23514364%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Cpath%20d%3D%22M92%20180h15m266%200h15M240%2033v14m0%20266v14%22%20stroke%3D%22%237b6893%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22128%22%20fill%3D%22%2315101e%22%20stroke%3D%22%238c79a8%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22123%22%20stroke%3D%22%23342944%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%2298%22%20stroke%3D%22%233e324e%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22112%22%20pathLength%3D%2260%22%20stroke%3D%22%23665b79%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%22.08%20.92%22%20stroke-dashoffset%3D%22.04%22%2F%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22110%22%20pathLength%3D%2260%22%20stroke%3D%22%23d3c9e5%22%20stroke-width%3D%2214%22%20stroke-dasharray%3D%22.18%204.82%22%20stroke-dashoffset%3D%22.09%22%2F%3E%0A%3Cg%20fill%3D%22%23cfc3e1%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%3E%3Ctext%20x%3D%22240%22%20y%3D%22102%22%3E12%3C%2Ftext%3E%3Ctext%20x%3D%22323%22%20y%3D%22185%22%3E03%3C%2Ftext%3E%3Ctext%20x%3D%22240%22%20y%3D%22267%22%3E06%3C%2Ftext%3E%3Ctext%20x%3D%22157%22%20y%3D%22185%22%3E09%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M240%20180l-42-24%22%20stroke%3D%22%23eadff5%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M240%20180l69-41%22%20stroke%3D%22%23cbb5ed%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M217%20168l86%2046%22%20stroke%3D%22%23db957c%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%225%22%20fill%3D%22%23db957c%22%2F%3E%0A%3Cpath%20d%3D%22M212%20224h56%22%20stroke%3D%22%23514065%22%2F%3E%0A%3C%2Fsvg%3E');
+  background: center / contain no-repeat;
+}
+.deck-stage[data-scene="history"]::before {
+  background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20360%22%20fill%3D%22none%22%3E%0A%3Cpath%20d%3D%22M58%2088V53h35m294%200h35v35m0%20184v35h-35m-294%200H58v-35%22%20stroke%3D%22%23514364%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Cpath%20d%3D%22M92%20180h15m266%200h15M240%2033v14m0%20266v14%22%20stroke%3D%22%237b6893%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22128%22%20fill%3D%22%2315101e%22%20stroke%3D%22%238c79a8%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22123%22%20stroke%3D%22%23342944%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%2298%22%20stroke%3D%22%233e324e%22%20stroke-width%3D%221.5%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22112%22%20pathLength%3D%2260%22%20stroke%3D%22%23665b79%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%22.08%20.92%22%20stroke-dashoffset%3D%22.04%22%2F%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22110%22%20pathLength%3D%2260%22%20stroke%3D%22%23d3c9e5%22%20stroke-width%3D%2214%22%20stroke-dasharray%3D%22.18%204.82%22%20stroke-dashoffset%3D%22.09%22%2F%3E%0A%3Cg%20fill%3D%22%23cfc3e1%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%3E%3Ctext%20x%3D%22240%22%20y%3D%22102%22%3E12%3C%2Ftext%3E%3Ctext%20x%3D%22323%22%20y%3D%22185%22%3E03%3C%2Ftext%3E%3Ctext%20x%3D%22240%22%20y%3D%22267%22%3E06%3C%2Ftext%3E%3Ctext%20x%3D%22157%22%20y%3D%22185%22%3E09%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M240%20180l-42-24%22%20stroke%3D%22%23eadff5%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M240%20180l69-41%22%20stroke%3D%22%23cbb5ed%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%225%22%20fill%3D%22%23db957c%22%2F%3E%0A%3Cpath%20d%3D%22M212%20224h56%22%20stroke%3D%22%23514065%22%2F%3E%0A%3C%2Fsvg%3E');
+}
+.deck-stage[data-scene="history"]::after {
+  background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20360%22%3E%3Cpath%20d%3D%22M217%20168l86%2046%22%20fill%3D%22none%22%20stroke%3D%22%23db957c%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E');
+  animation: deck-sweep 60s steps(60,end) infinite;
 }
 .deck-mode [data-deck-card="history"][data-deck-active] {
   background: linear-gradient(180deg,#120d1d72,transparent 14%,transparent 37%,#100b1b85 56%,#100c17ee 100%);
@@ -188,7 +195,7 @@
 .deck-mode [data-deck-card="history"][data-deck-active] .table { scrollbar-width: thin; }
 .deck-mode [data-deck-card="history"][data-deck-active] #years td:nth-child(2) { overflow-wrap: anywhere; }
 @media (min-aspect-ratio: 4/3), (max-height: 440px) {
-  .deck-stage[data-scene="history"]::before { top: 9%; left: 76%; width: min(43vw,430px); opacity: .56; }
+  .deck-stage[data-scene="history"]::before, .deck-stage[data-scene="history"]::after { top: 9%; left: 76%; width: min(43vw,430px); opacity: .56; }
   .deck-mode [data-deck-card="history"][data-deck-active] {
     justify-content: safe center; padding-top: calc(max(10px,env(safe-area-inset-top)) + 51px);
     background: linear-gradient(90deg,#100c18d6,#100c189e 48%,transparent 100%);
@@ -246,7 +253,7 @@
   background-image: linear-gradient(145deg,#21182d,#100b17 80%);
 }
 
-/* Lightweight is the default, including kiosk launches with no saved preferences. */
+/* Optimized background motion is the default, including kiosk launches. */
 .deck-effects {
   display: block; margin: 9px auto 0; min-height: 38px; padding: 0 12px;
   border: 1px solid #8f75ab57; border-radius: 9px; background: #21182e;
@@ -259,5 +266,7 @@
 }
 .deck-mode.deck-picking:not(.deck-fx) main { transform: none; }
 .deck-mode:not(.deck-fx) .deck-picker::backdrop { backdrop-filter: none; }
-.deck-mode:not(.deck-fx) .deck-stage::after { animation: none; }
-.deck-mode:not(.deck-fx) .deck-stage video, .deck-mode:not(.deck-fx) .deck-progress { display: none; }
+.deck-mode:not(.deck-fx) .deck-stage[data-scene="asf"]::after {
+  animation-timing-function: steps(96,end);
+}
+.deck-mode:not(.deck-fx) .deck-progress { display: none; }

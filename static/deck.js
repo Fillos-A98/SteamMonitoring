@@ -11,6 +11,7 @@
   const openLink = find("deckLink");
   const hint = find("deckHint");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrowVideo = matchMedia("(max-aspect-ratio: 1/1)");
   const effects = find("deckEffects");
   const preferenceKey = "steam-deck-effects";
   let richEffects = false;
@@ -60,6 +61,7 @@
   let autoPlay = true;
   let autoTimer;
   let autoProgress;
+  let loadedVideo = "";
   const wrap = i => (i + cards.length) % cards.length;
   const editable = "a,button,input,select,textarea,label,summary,[contenteditable]";
   const route = /^#cards(?:\/([a-z]+))?$/;
@@ -67,22 +69,30 @@
 
   function updateScene() {
     const scene = enabled ? cards[index].id : "";
+    const suspended = document.hidden || dialog.open;
     stage.dataset.scene = scene;
-    stage.toggleAttribute("data-paused", document.hidden || dialog.open);
-    if (scene !== "overview" || !motionOn() || document.hidden || dialog.open) {
+    stage.toggleAttribute("data-paused", suspended);
+    if (scene !== "overview" || reduced.matches || suspended) {
       background.pause();
       return;
     }
-    if (!background.firstChild) {
-      for (const [file, type] of [
-        ["4d466f77edf3265a253fba79d47bc91a37e34920.webm", "video/webm"],
-        ["248954cba9bc08b6e16c676f5c1814ff823af907.mp4", "video/mp4"],
-      ]) {
+    const chosen = motionOn() ? "full" : narrowVideo.matches ? "portrait" : "wide";
+    if (loadedVideo !== chosen) {
+      background.pause();
+      background.replaceChildren();
+      background.removeAttribute("data-playing");
+      const sources = chosen === "full" ? [
+        [steamArt + "4d466f77edf3265a253fba79d47bc91a37e34920.webm", "video/webm"],
+        [steamArt + "248954cba9bc08b6e16c676f5c1814ff823af907.mp4", "video/mp4"],
+      ] : [["/deck-loop-" + chosen + ".webm", "video/webm"]];
+      for (const [url, type] of sources) {
         const source = document.createElement("source");
-        source.src = steamArt + file;
+        source.src = url;
         source.type = type;
         background.append(source);
       }
+      loadedVideo = chosen;
+      background.load();
     }
     if (background.paused) background.play().catch(() => {});
   }
@@ -91,13 +101,14 @@
   function applyEffects() {
     document.documentElement.classList.toggle("deck-fx", motionOn());
     effects.setAttribute("aria-pressed", String(motionOn()));
-    effects.textContent = motionOn() ? "Ефекти: повні" : "Ефекти: легкі";
+    effects.textContent = reduced.matches ? "Ефекти: вимкнені" : motionOn() ? "Ефекти: повні" : "Ефекти: легкі";
     if (!motionOn()) {
       animation?.cancel();
-      if (background.firstChild) {
+      if (reduced.matches && loadedVideo) {
         background.pause();
         background.replaceChildren();
         background.removeAttribute("data-playing");
+        loadedVideo = "";
         background.load();
       }
     }
@@ -140,7 +151,7 @@
           { transform: "none", opacity: 1 },
         ], { duration: 390, easing: "cubic-bezier(.18,.78,.23,1)" });
       } else if (!motionOn() && previous !== index) {
-        // A single opacity change, with no moving layers or animation between turns.
+        // A single opacity change, with no full-screen sliding layers.
         animation = active.animate(
           [{ opacity: .68 }, { opacity: 1 }],
           { duration: 180, easing: "ease-out" }
@@ -244,6 +255,7 @@
     effects.disabled = reduced.matches;
     applyEffects();
   });
+  narrowVideo.addEventListener("change", updateScene);
   document.addEventListener("visibilitychange", scheduleAuto);
   main.addEventListener("focusin", scheduleAuto);
   main.addEventListener("focusout", () => queueMicrotask(scheduleAuto));

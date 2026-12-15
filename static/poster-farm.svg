@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340">
+<defs><pattern id="case" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h5" stroke="#8a9384" stroke-opacity=".12"/></pattern></defs>
+<path d="M81 91 112 60h296l31 31v157l-29 28H110l-29-28z" fill="#252b27" stroke="#666d61" stroke-width="2"/>
+<path d="M96 98h328v146H96z" fill="#444c40"/>
+<path d="M96 98h328v146H96z" fill="url(#case)"/>
+<path d="M112 115h296v39H112zm0 57h296v39H112z" fill="#29332b" stroke="#596154" stroke-width="2"/>
+<path d="M118 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M127 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M136 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M145 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M154 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M163 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M172 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M181 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M190 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M199 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M208 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M217 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M226 125v17m0 40v17" stroke="#101716" stroke-width="3"/><path d="M235 125v17m0 40v17" stroke="#101716" stroke-width="3"/>
+<path d="M263 119v32m0 25v32" stroke="#72796a"/>
+<rect x="279" y="125" width="53" height="18" rx="2" fill="#181e1d"/>
+<rect x="279" y="182" width="53" height="18" rx="2" fill="#181e1d"/>
+<path d="M287 134h22m-22 57h22" stroke="#aab29a" stroke-width="2"/>
+<g fill="#ad9771"><circle cx="375" cy="134" r="4"/><circle cx="375" cy="191" r="4"/></g>
+<g fill="none" stroke="#707a6a" stroke-width="1.5"><circle cx="390" cy="134" r="4"/><circle cx="390" cy="191" r="4"/></g>
+<path d="M110 221h300" stroke="#202a23"/>
+<path d="M123 233h72" stroke="#958467" stroke-width="4" stroke-dasharray="3 3"/>
+<circle cx="104" cy="84" r="3" fill="#858277"/><path d="m102 85 4-2" stroke="#222824"/><circle cx="416" cy="84" r="3" fill="#858277"/><path d="m414 85 4-2" stroke="#222824"/><circle cx="104" cy="244" r="3" fill="#858277"/><path d="m102 245 4-2" stroke="#222824"/><circle cx="416" cy="244" r="3" fill="#858277"/><path d="m414 245 4-2" stroke="#222824"/>
+<g fill="#909889" font-family="monospace" font-size="10" letter-spacing="2"><text x="82" y="44">ARCHI STEAM FARM</text><text x="352" y="298">RACK UNIT</text></g>
+</svg>

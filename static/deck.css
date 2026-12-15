@@ -153,20 +153,33 @@
   display: block; position: absolute; inset: 0; z-index: -1;
   overflow: hidden; pointer-events: none; background: #100d19;
 }
-/* Static profile art: a printed orbital chart, not a video. */
-.deck-stage[data-scene="overview"] {
-  background:
-    url("/profile-orbit.svg") 50% clamp(54px,8dvh,110px) / min(95vw,620px) auto no-repeat,
-    radial-gradient(ellipse at 70% 12%,#28213d 0%,transparent 61%),
-    linear-gradient(165deg,#181427,#110e1a 70%);
+/* Static, lightweight screen prints for the profile and farm. */
+.deck-stage:is([data-scene="overview"],[data-scene="asf"]) {
+  background: var(--scene-art) center clamp(62px,10dvh,138px) / min(91vw,650px) auto no-repeat,
+    radial-gradient(ellipse at 63% 18%,var(--scene-tint),transparent 66%),var(--scene-base);
 }
-.deck-mode [data-deck-card="overview"][data-deck-active] {
-  background: linear-gradient(180deg,transparent 13%,#100c1854 35%,#100c18e3 74%,#100c18 100%);
+.deck-stage[data-scene="overview"] {
+  --scene-art: url("/poster-play.svg"); --scene-tint: #2f314b; --scene-base: #12121e;
+}
+.deck-stage[data-scene="asf"] {
+  --scene-art: url("/poster-farm.svg"); --scene-tint: #323632; --scene-base: #111819;
+}
+.deck-mode :is([data-deck-card="overview"],[data-deck-card="asf"])[data-deck-active] {
+  background: linear-gradient(180deg,transparent 19%,#11121a38 37%,#11121ada 74%,#11121a 100%);
 }
 @media (min-aspect-ratio: 4/3) {
-  .deck-stage[data-scene="overview"] { background-position: right -75px center, center, center; }
-  .deck-mode [data-deck-card="overview"][data-deck-active] {
-    background: linear-gradient(90deg,#100c18ba 0%,#100c1875 62%,#100c1825 100%);
+  .deck-stage:is([data-scene="overview"],[data-scene="asf"]) {
+    background-position: right -70px center,center,center;
+    background-size: min(62vw,720px) auto,auto,auto;
+  }
+  .deck-mode :is([data-deck-card="overview"],[data-deck-card="asf"])[data-deck-active] {
+    background: linear-gradient(90deg,#11121ae0,#11121aa0 54%,#11121a42);
+  }
+}
+@media (max-height: 550px) and (max-aspect-ratio: 4/3) {
+  .deck-stage:is([data-scene="overview"],[data-scene="asf"]) {
+    background-size: min(72vw,430px) auto,auto,auto;
+    background-position: center 48px,center,center;
   }
 }
 
@@ -205,30 +218,7 @@
   }
 }
 
-/* Farm: a quiet mint telemetry sweep rings out from the upper-right. */
-.deck-stage[data-scene="asf"] {
-  background: radial-gradient(ellipse at 75% 25%,#2a635d96,transparent 63%),
-    radial-gradient(ellipse at 8% 73%,#4b3960,transparent 52%),#111520;
-}
-.deck-stage[data-scene="asf"]::before, .deck-stage[data-scene="asf"]::after {
-  content: ""; position: absolute; width: min(138vw, 820px); aspect-ratio: 1;
-  top: 32%; left: 72%; translate: -50% -50%; border-radius: 50%;
-}
-.deck-stage[data-scene="asf"]::before {
-  background: repeating-radial-gradient(circle,#8bebcb3b 0 1px,transparent 2px 38px),
-    linear-gradient(90deg,transparent 49.8%,#86e4cb3b 50%,transparent 50.2%),
-    linear-gradient(0deg,transparent 49.8%,#86e4cb3b 50%,transparent 50.2%);
-  mask-image: radial-gradient(circle,#000 25%,transparent 70%);
-}
-.deck-stage[data-scene="asf"]::after {
-  background: conic-gradient(transparent 72%,#52dbc42a 95%,#7af7d869 99%,transparent 100%);
-  mask-image: radial-gradient(circle,transparent 2%,#000 12%,transparent 69%);
-  animation: deck-sweep 12s linear infinite;
-}
 @keyframes deck-sweep { to { rotate: 1turn; } }
-.deck-mode [data-deck-card="asf"][data-deck-active] {
-  background: linear-gradient(180deg,#110d1ba3 0%,#110d1b28 25%,#100c18b8 62%,#100c18f5 100%);
-}
 
 .deck-picking .deck-stage::before, .deck-picking .deck-stage::after,
 .deck-stage[data-paused]::before, .deck-stage[data-paused]::after { animation-play-state: paused; }
@@ -268,7 +258,4 @@
 }
 .deck-mode.deck-picking:not(.deck-fx) main { transform: none; }
 .deck-mode:not(.deck-fx) .deck-picker::backdrop { backdrop-filter: none; }
-.deck-mode:not(.deck-fx) .deck-stage[data-scene="asf"]::after {
-  animation-timing-function: steps(96,end);
-}
 .deck-mode:not(.deck-fx) .deck-progress { display: none; }

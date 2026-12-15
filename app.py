@@ -405,7 +405,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, KeyError, OSError):
                 self.json({"error": "Steam Market не повернув набір для цієї гри."}, 502)
         elif url.path in {"/", "/app.js", "/style.css", "/deck.js", "/deck.css",
-                          "/profile-orbit.svg"}:
+                          "/poster-play.svg", "/poster-farm.svg"}:
             super().do_GET()
         else:
             self.send_error(404)

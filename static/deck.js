@@ -124,6 +124,7 @@
 
   function show(indexToShow, direction = 0) {
     animation?.cancel();
+    const previous = index;
     index = wrap(indexToShow);
     cards.forEach(({ card }, i) => {
       card.toggleAttribute("data-deck-active", i === index);
@@ -131,11 +132,20 @@
     });
     find("deckCount").textContent = number(index) + " / " + number(cards.length - 1);
     find("deckName").textContent = cards[index].title;
-    if (motionOn() && direction && cards[index].card.animate) {
-      animation = cards[index].card.animate([
-        { transform: "translate3d(" + direction * 6 + "%, 0, 0) scale(1.01)", opacity: .18 },
-        { transform: "none", opacity: 1 },
-      ], { duration: 390, easing: "cubic-bezier(.18,.78,.23,1)" });
+    const active = cards[index].card;
+    if (active.animate && !reduced.matches && !document.hidden) {
+      if (motionOn() && direction) {
+        animation = active.animate([
+          { transform: "translate3d(" + direction * 6 + "%, 0, 0) scale(1.01)", opacity: .18 },
+          { transform: "none", opacity: 1 },
+        ], { duration: 390, easing: "cubic-bezier(.18,.78,.23,1)" });
+      } else if (!motionOn() && previous !== index) {
+        // A single opacity change, with no moving layers or animation between turns.
+        animation = active.animate(
+          [{ opacity: .68 }, { opacity: 1 }],
+          { duration: 180, easing: "ease-out" }
+        );
+      }
     }
     scheduleAuto();
   }

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 382" fill="none">
+<defs>
+  <linearGradient id="ink" x1="0" y1="0" x2="480" y2="350" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#302842" stop-opacity="0"/><stop offset=".31" stop-color="#59486d"/><stop offset=".64" stop-color="#a98cc5"/><stop offset="1" stop-color="#423454" stop-opacity=".1"/>
+  </linearGradient>
+  <radialGradient id="field">
+    <stop stop-color="#44305a" stop-opacity=".7"/><stop offset="1" stop-color="#281936" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="291" cy="148" rx="181" ry="123" fill="url(#field)"/>
+<g stroke="url(#ink)" stroke-width=".85"><path d="M-22 352C49 295 26 200 92 137S258 100 279 44  352 -36 470 10"/><path d="M-9 352C62 295 39 200 105 137S271 100 292 44  365 -36 483 10"/><path d="M4 352C75 295 52 200 118 137S284 100 305 44  378 -36 496 10"/><path d="M17 352C88 295 65 200 131 137S297 100 318 44  391 -36 509 10"/><path d="M30 352C101 295 78 200 144 137S310 100 331 44  404 -36 522 10"/><path d="M43 352C114 295 91 200 157 137S323 100 344 44  417 -36 535 10"/><path d="M56 352C127 295 104 200 170 137S336 100 357 44  430 -36 548 10"/><path d="M69 352C140 295 117 200 183 137S349 100 370 44  443 -36 561 10"/><path d="M82 352C153 295 130 200 196 137S362 100 383 44  456 -36 574 10"/><path d="M95 352C166 295 143 200 209 137S375 100 396 44  469 -36 587 10"/></g>
+<g stroke="#77658d" stroke-opacity=".52" stroke-width=".9">
+  <path d="M44 78V55h23m340 0h24v23M44 295v15h23m340 0h24v-15"/>
+  <path d="M92 287 381 105" stroke-dasharray="2 6"/>
+  <path d="M47 322h390"/><path d="M47 322v8"/><path d="M62 322v4"/><path d="M77 322v4"/><path d="M92 322v4"/><path d="M107 322v4"/><path d="M122 322v8"/><path d="M137 322v4"/><path d="M152 322v4"/><path d="M167 322v4"/><path d="M182 322v4"/><path d="M197 322v8"/><path d="M212 322v4"/><path d="M227 322v4"/><path d="M242 322v4"/><path d="M257 322v4"/><path d="M272 322v8"/><path d="M287 322v4"/><path d="M302 322v4"/><path d="M317 322v4"/><path d="M332 322v4"/><path d="M347 322v8"/><path d="M362 322v4"/><path d="M377 322v4"/><path d="M392 322v4"/><path d="M407 322v4"/><path d="M422 322v8"/><path d="M437 322v4"/>
+  <path d="M283 145h92l22-22h38m-250 81h-54l-13 13H75"/>
+</g>
+<g transform="translate(283 145)">
+  <circle r="40" fill="#221930" stroke="#7e6996" stroke-width="1" stroke-dasharray="177 76" transform="rotate(-25)"/>
+  <circle r="31" stroke="#bb9fd3" stroke-opacity=".55" stroke-width=".8"/>
+  <path d="M-14 0 0-14 14 0 0 14Z" fill="#b49acd" fill-opacity=".18" stroke="#c9b0e0"/>
+  <path d="M-52 0h13m78 0h13M0-52v13m0 78v13" stroke="#a38ab9" stroke-width=".8"/>
+  <circle r="3" fill="#f4b994"/>
+</g>
+<circle cx="185" cy="204" r="3" fill="#c5a6df"/>
+<circle cx="435" cy="123" r="2.5" fill="#f4b994"/>
+<g fill="#a28cb3" font-family="monospace" font-size="9" letter-spacing="1.5">
+  <text x="47" y="45">PROFILE / 01</text><text x="398" y="112">01–A</text>
+  <text x="76" y="229">PLAYTIME</text><text x="47" y="351">00</text><text x="391" y="351">STEAM</text>
+</g>
+</svg>

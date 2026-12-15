@@ -153,18 +153,21 @@
   display: block; position: absolute; inset: 0; z-index: -1;
   overflow: hidden; pointer-events: none; background: #100d19;
 }
-.deck-stage video { display: none; }
+/* Static profile art: a printed orbital chart, not a video. */
 .deck-stage[data-scene="overview"] {
-  background: center 26% / cover no-repeat url("https://cdn.fastly.steamstatic.com/steamcommunity/public/images/items/1263950/da538bac62ee5e233cd82bb75b0d3c47ba0cdc03.jpg"),
-    radial-gradient(ellipse at 76% 28%, #60468a, #171020 62%, #100d19);
+  background:
+    url("/profile-orbit.svg") 50% clamp(54px,8dvh,110px) / min(95vw,620px) auto no-repeat,
+    radial-gradient(ellipse at 70% 12%,#28213d 0%,transparent 61%),
+    linear-gradient(165deg,#181427,#110e1a 70%);
 }
-.deck-stage[data-scene="overview"] video {
-  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 26%;
-  opacity: 0; transition: opacity .35s ease;
-}
-.deck-stage[data-scene="overview"] video[data-playing] { opacity: 1; }
 .deck-mode [data-deck-card="overview"][data-deck-active] {
-  background: linear-gradient(180deg,#0c0a15ba 0%,#1310231c 25%,#140e23aa 56%,#100c18f2 100%);
+  background: linear-gradient(180deg,transparent 13%,#100c1854 35%,#100c18e3 74%,#100c18 100%);
+}
+@media (min-aspect-ratio: 4/3) {
+  .deck-stage[data-scene="overview"] { background-position: right -75px center, center, center; }
+  .deck-mode [data-deck-card="overview"][data-deck-active] {
+    background: linear-gradient(90deg,#100c18ba 0%,#100c1875 62%,#100c1825 100%);
+  }
 }
 
 /* Year archive: a matte, printed-style dial instead of the old hourglass. */
@@ -231,7 +234,6 @@
 .deck-stage[data-paused]::before, .deck-stage[data-paused]::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .deck-stage::before, .deck-stage::after { animation: none !important; }
-  .deck-stage[data-scene="overview"] video { display: none; }
 }
 
 /* The selected leader's official Steam artwork sets the scene. */

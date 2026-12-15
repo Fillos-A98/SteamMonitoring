@@ -167,27 +167,35 @@
   background: linear-gradient(180deg,#0c0a15ba 0%,#1310231c 25%,#140e23aa 56%,#100c18f2 100%);
 }
 
-/* Year archive: an angled chart grid with a soft horizon of amber light. */
+/* Year archive: a lit hourglass, separate from the real year data. */
 .deck-stage[data-scene="history"] {
-  background: radial-gradient(ellipse at 16% 25%, #9b5d5147, transparent 52%),
-    radial-gradient(ellipse at 82% 62%, #58397e95, transparent 57%), #151021;
+  background: radial-gradient(ellipse at 50% 19%,#332052 0%,#1b142c 47%,#110d19 78%);
 }
 .deck-stage[data-scene="history"]::before {
-  content: ""; position: absolute; inset: 7% -35% -15%; opacity: .72;
-  background: repeating-linear-gradient(90deg,#c999dd2b 0 1px,transparent 1px 42px),
-    repeating-linear-gradient(0deg,#c999dd26 0 1px,transparent 1px 42px);
-  transform: perspective(540px) rotateX(41deg) rotateZ(-12deg);
-  mask-image: linear-gradient(180deg,transparent,#000 27%,#000 61%,transparent 91%);
-  animation: deck-grid 13s linear infinite;
+  content: ""; position: absolute; width: clamp(180px,86vw,460px); aspect-ratio: 4 / 3;
+  top: clamp(54px,9dvh,130px); left: 50%; translate: -50% 0;
+  background: center / contain no-repeat url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20360%22%20fill%3D%22none%22%3E%0A%3Cdefs%3E%0A%20%3ClinearGradient%20id%3D%22metal%22%20x1%3D%22139%22%20y1%3D%2253%22%20x2%3D%22335%22%20y2%3D%22306%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%23f4dcff%22%2F%3E%3Cstop%20offset%3D%22.34%22%20stop-color%3D%22%239f83f5%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%236b4cb2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7a4ea%22%2F%3E%3C%2FlinearGradient%3E%0A%20%3ClinearGradient%20id%3D%22glass%22%20x1%3D%22181%22%20y1%3D%2264%22%20x2%3D%22307%22%20y2%3D%22310%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%23c6aaff%22%20stop-opacity%3D%22.34%22%2F%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%236138a1%22%20stop-opacity%3D%22.04%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b38bf6%22%20stop-opacity%3D%22.25%22%2F%3E%3C%2FlinearGradient%3E%0A%20%3ClinearGradient%20id%3D%22sand%22%20x1%3D%22210%22%20y1%3D%22116%22%20x2%3D%22257%22%20y2%3D%22278%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20stop-color%3D%22%2386bfff%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23d5acff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3a4db%22%2F%3E%3C%2FlinearGradient%3E%0A%20%3CradialGradient%20id%3D%22halo%22%3E%3Cstop%20stop-color%3D%22%239064de%22%20stop-opacity%3D%22.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239064de%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%0A%3C%2Fdefs%3E%0A%3Cellipse%20cx%3D%22240%22%20cy%3D%22179%22%20rx%3D%22214%22%20ry%3D%22168%22%20fill%3D%22url(%23halo)%22%2F%3E%0A%3Cg%20transform%3D%22rotate(-20%20240%20180)%22%20stroke%3D%22url(%23metal)%22%3E%0A%20%3Cellipse%20cx%3D%22240%22%20cy%3D%22180%22%20rx%3D%22213%22%20ry%3D%2275%22%20opacity%3D%22.25%22%2F%3E%0A%20%3Cellipse%20cx%3D%22240%22%20cy%3D%22180%22%20rx%3D%22190%22%20ry%3D%2261%22%20stroke-dasharray%3D%221%207%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.59%22%2F%3E%0A%20%3Cellipse%20cx%3D%22240%22%20cy%3D%22180%22%20rx%3D%22160%22%20ry%3D%2246%22%20opacity%3D%22.18%22%2F%3E%0A%20%3Cpath%20d%3D%22M27%20180h10m406%200h10M52%20158v9m379%2039v9%22%20opacity%3D%22.68%22%2F%3E%0A%3C%2Fg%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22145%22%20stroke%3D%22%23a78cee%22%20stroke-opacity%3D%22.23%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%221%209.1%22%2F%3E%0A%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%22152%22%20stroke%3D%22%23c3a4ff%22%20stroke-opacity%3D%22.12%22%2F%3E%0A%3Cpath%20d%3D%22M168%2068h144c-2%2054-14%2073-50%20100-11%208-11%2016%200%2024%2036%2027%2048%2046%2050%20100H168c2-54%2014-73%2050-100%2011-8%2011-16%200-24-36-27-48-46-50-100Z%22%20fill%3D%22url(%23glass)%22%20stroke%3D%22url(%23metal)%22%20stroke-width%3D%222.5%22%2F%3E%0A%3Cpath%20d%3D%22M178%2073c2%2040%2014%2068%2043%2086m58%2041c20%2019%2025%2044%2025%2068M179%20279c2-31%2011-47%2030-67%22%20stroke%3D%22%23efddff%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M184%20114c24%209%2050-9%2076-4%2015%202%2027%205%2036%209-10%2023-31%2032-44%2045-6%206-9%2011-12%2020-3-9-6-14-12-20-13-13-34-24-44-50Zm0%20166c20-4%2031-14%2046-24%206-4%2014-4%2020%200%2015%2010%2026%2020%2046%2024H184Z%22%20fill%3D%22url(%23sand)%22%20fill-opacity%3D%22.82%22%2F%3E%0A%3Cpath%20d%3D%22M240%20182v71%22%20stroke%3D%22%23ecc0fc%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%221%205%22%2F%3E%0A%3Cpath%20d%3D%22M159%2065h162m-162%20230h162%22%20stroke%3D%22url(%23metal)%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M177%2054h126M177%20306h126%22%20stroke%3D%22url(%23metal)%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.57%22%2F%3E%0A%3Cg%20fill%3D%22%23e6c6ff%22%3E%3Ccircle%20cx%3D%2265%22%20cy%3D%22167%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2279%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22388%22%20cy%3D%22227%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22416%22%20cy%3D%22116%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22297%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22262%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M89%20117h18m-9-9v18m275-49h14m-7-7v14m-19%20185h20m-10-10v20%22%20stroke%3D%22%23d7baff%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%2F%3E%0A%3C%2Fsvg%3E');
+  animation: deck-hourglass 7s ease-in-out infinite alternate;
 }
-@keyframes deck-grid { to { background-position: 42px 0, 0 42px; } }
-.deck-stage[data-scene="history"]::after {
-  content: ""; position: absolute; inset: 8% 0 auto; height: 42%;
-  background: radial-gradient(ellipse at 30% 58%,#ffbd9277,transparent 64%);
-  mix-blend-mode: screen; opacity: .38;
-  animation: deck-afterglow 8s ease-in-out infinite alternate;
+@keyframes deck-hourglass { to { transform: translateY(-8px); } }
+.deck-mode [data-deck-card="history"][data-deck-active] {
+  background: linear-gradient(180deg,#120d1d72,transparent 14%,transparent 37%,#100b1b85 56%,#100c17ee 100%);
+  justify-content: flex-start;
+  padding-top: clamp(188px,44dvh,550px);
 }
-@keyframes deck-afterglow { to { opacity: .75; transform: translate(7%,5%); } }
+.deck-mode [data-deck-card="history"][data-deck-active] h2 {
+  font-size: clamp(1.32rem,7.5vw,2.85rem);
+  line-height: 1.06; overflow-wrap: anywhere;
+}
+.deck-mode [data-deck-card="history"][data-deck-active] .table { scrollbar-width: thin; }
+.deck-mode [data-deck-card="history"][data-deck-active] #years td:nth-child(2) { overflow-wrap: anywhere; }
+@media (min-aspect-ratio: 4/3), (max-height: 440px) {
+  .deck-stage[data-scene="history"]::before { top: 9%; left: 76%; width: min(43vw,430px); opacity: .56; }
+  .deck-mode [data-deck-card="history"][data-deck-active] {
+    justify-content: safe center; padding-top: calc(max(10px,env(safe-area-inset-top)) + 51px);
+    background: linear-gradient(90deg,#100c18d6,#100c189e 48%,transparent 100%);
+  }
+}
 
 /* Farm: a quiet mint telemetry sweep rings out from the upper-right. */
 .deck-stage[data-scene="asf"] {
@@ -210,7 +218,7 @@
   animation: deck-sweep 12s linear infinite;
 }
 @keyframes deck-sweep { to { rotate: 1turn; } }
-.deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="asf"]) {
+.deck-mode [data-deck-card="asf"][data-deck-active] {
   background: linear-gradient(180deg,#110d1ba3 0%,#110d1b28 25%,#100c18b8 62%,#100c18f5 100%);
 }
 

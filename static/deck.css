@@ -163,18 +163,11 @@
   background-size: auto,var(--scene-cell,auto),auto;
 }
 .deck-stage[data-scene="overview"] {
-  --scene-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%20108%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%3E%3Cpolygon%20points%3D%220%2C-16.5%2030%2C0.75%2030%2C35.25%200%2C52.5%20-30%2C35.25%20-30%2C0.75%22%20fill%3D%22%23a984cb%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.05%22%2F%3E%3Cpolygon%20points%3D%220%2C-11.8%2025.8%2C3.0999999999999996%2025.8%2C32.9%200%2C47.8%20-25.8%2C32.9%20-25.8%2C3.0999999999999996%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%22.85%22%2F%3E%3Cpolygon%20points%3D%2264%2C-16.5%2094%2C0.75%2094%2C35.25%2064%2C52.5%2034%2C35.25%2034%2C0.75%22%20fill%3D%22%23a984cb%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.05%22%2F%3E%3Cpolygon%20points%3D%2264%2C-11.8%2089.8%2C3.0999999999999996%2089.8%2C32.9%2064%2C47.8%2038.2%2C32.9%2038.2%2C3.0999999999999996%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%22.85%22%2F%3E%3Cpolygon%20points%3D%2232%2C37.5%2062%2C54.75%2062%2C89.25%2032%2C106.5%202%2C89.25%202%2C54.75%22%20fill%3D%22%23a984cb%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.05%22%2F%3E%3Cpolygon%20points%3D%2232%2C42.2%2057.8%2C57.1%2057.8%2C86.9%2032%2C101.8%206.199999999999999%2C86.9%206.199999999999999%2C57.1%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%22.85%22%2F%3E%3Cpolygon%20points%3D%220%2C91.5%2030%2C108.75%2030%2C143.25%200%2C160.5%20-30%2C143.25%20-30%2C108.75%22%20fill%3D%22%23a984cb%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.05%22%2F%3E%3Cpolygon%20points%3D%220%2C96.2%2025.8%2C111.1%2025.8%2C140.9%200%2C155.8%20-25.8%2C140.9%20-25.8%2C111.1%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%22.85%22%2F%3E%3Cpolygon%20points%3D%2264%2C91.5%2094%2C108.75%2094%2C143.25%2064%2C160.5%2034%2C143.25%2034%2C108.75%22%20fill%3D%22%23a984cb%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.05%22%2F%3E%3Cpolygon%20points%3D%2264%2C96.2%2089.8%2C111.1%2089.8%2C140.9%2064%2C155.8%2038.2%2C140.9%2038.2%2C111.1%22%20stroke%3D%22%23c5a6f7%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%22.85%22%2F%3E%3C%2Fsvg%3E");
   background-image: radial-gradient(ellipse at 78% 8%,#58396f76,transparent 69%);
-  --scene-focus: 78% 8%;
-  --scene-tint: #58396f76;
 }
 .deck-stage[data-scene="overview"]::before {
   content: ""; position: absolute; inset: 0;
-  background: var(--scene-pattern) center top / 58px 97.875px repeat;
-  mask-image:
-    radial-gradient(ellipse 53% 54% at 50% 47%,#0001 0%,#0002 25%,#0005 50%,#000b 77%,#000 100%),
-    linear-gradient(180deg,#000 0%,#000 52%,#000b 82%,#0009 100%);
-  mask-composite: intersect;
+  background: var(--overview-honeycomb, none) center / 100% 100% no-repeat;
 }
 .deck-stage[data-scene="asf"] {
   --scene-pattern: radial-gradient(circle,#c49de12b 0 .85px,#c49de112 1.1px,transparent 1.45px);
@@ -182,7 +175,8 @@
   --scene-focus: 27% 12%;
   --scene-tint: #4c326681;
 }
-.deck-mode :is([data-deck-card="overview"],[data-deck-card="asf"])[data-deck-active] {
+.deck-mode [data-deck-card="overview"][data-deck-active] { background: transparent; }
+.deck-mode [data-deck-card="asf"][data-deck-active] {
   background: linear-gradient(180deg,transparent 22%,#120e1a28 45%,#120e1a5c);
 }
 

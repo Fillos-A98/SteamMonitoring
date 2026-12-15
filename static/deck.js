@@ -63,10 +63,48 @@
   const route = /^#cards(?:\/([a-z]+))?$/;
   const number = i => String(i + 1).padStart(2, "0");
 
+  let honeycombSize = "";
+  function updateHoneycomb() {
+    if (stage.dataset.scene !== "overview") return;
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const size = w + "x" + h;
+    if (!w || !h || size === honeycombSize) return;
+    honeycombSize = size;
+
+    // Apply the falloff to each cell's center, never across its outlines.
+    const scale = 58 / 64;
+    const cells = [];
+    for (let row = 0, y = 18 * scale; y < h + 32; row++, y += 54 * scale) {
+      const origin = w / 2 + (row % 2) * 29;
+      for (let col = Math.ceil((-28 - origin) / 58); ; col++) {
+        const x = origin + col * 58;
+        if (x > w + 28) break;
+        const radius = Math.hypot((x - w / 2) / (w * .53), (y - h * .47) / (h * .54));
+        const fade = Math.max(0, Math.min(1, (radius - .56) / .49));
+        const depth = 1 - .48 * Math.max(0, Math.min(1, (y / h - .52) / .48));
+        const opacity = (fade * fade * (3 - 2 * fade) * depth).toFixed(3);
+        if (Number(opacity)) {
+          cells.push(`<use href="#cell" x="${x.toFixed(2)}" y="${y.toFixed(2)}" opacity="${opacity}"/>`);
+        }
+      }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs>
+      <g id="cell" transform="scale(${scale})" fill="none" stroke="#c5a6f7" stroke-linejoin="round">
+        <path d="M0-34.5 30-17.25V17.25L0 34.5-30 17.25v-34.5Z" fill="#a984cb" fill-opacity=".045" stroke-opacity=".22" stroke-width="1.05"/>
+        <path d="M0-29.8 25.8-14.9V14.9L0 29.8-25.8 14.9v-29.8Z" stroke-opacity=".13" stroke-width=".85"/>
+      </g></defs>${cells.join("")}</svg>`;
+    stage.style.setProperty("--overview-honeycomb", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  }
+
+  // The texture is static. Refresh it only when the viewport size changes.
+  new ResizeObserver(updateHoneycomb).observe(stage);
+
   function updateScene() {
     const scene = enabled ? cards[index].id : "";
     const suspended = document.hidden || dialog.open;
     stage.dataset.scene = scene;
+    updateHoneycomb();
     stage.toggleAttribute("data-paused", suspended);
   }
 

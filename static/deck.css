@@ -153,34 +153,28 @@
   display: block; position: absolute; inset: 0; z-index: -1;
   overflow: hidden; pointer-events: none; background: #100d19;
 }
-/* Static, lightweight screen prints for the profile and farm. */
+/* Quiet textures in the site's violet palette, with no image assets. */
 .deck-stage:is([data-scene="overview"],[data-scene="asf"]) {
-  background: var(--scene-art) center clamp(62px,10dvh,138px) / min(91vw,650px) auto no-repeat,
-    radial-gradient(ellipse at 63% 18%,var(--scene-tint),transparent 66%),var(--scene-base);
+  background-color: #120e1a;
+  background-image:
+    linear-gradient(180deg,#120e1a05 0%,#120e1a30 39%,#120e1ae8 82%,#120e1a 100%),
+    var(--scene-pattern),
+    radial-gradient(ellipse at var(--scene-focus),var(--scene-tint),transparent 69%);
+  background-size: auto,var(--scene-cell,auto),auto;
 }
 .deck-stage[data-scene="overview"] {
-  --scene-art: url("/poster-play.svg"); --scene-tint: #2f314b; --scene-base: #12121e;
+  --scene-pattern: repeating-linear-gradient(152deg,transparent 0 30px,#c49de118 30px 31px,transparent 31px 35px,#c49de10b 35px 36px);
+  --scene-focus: 78% 8%;
+  --scene-tint: #58396f76;
 }
 .deck-stage[data-scene="asf"] {
-  --scene-art: url("/poster-farm.svg"); --scene-tint: #323632; --scene-base: #111819;
+  --scene-pattern: radial-gradient(circle,#c49de12b 0 .85px,#c49de112 1.1px,transparent 1.45px);
+  --scene-cell: 21px 21px;
+  --scene-focus: 27% 12%;
+  --scene-tint: #4c326681;
 }
 .deck-mode :is([data-deck-card="overview"],[data-deck-card="asf"])[data-deck-active] {
-  background: linear-gradient(180deg,transparent 19%,#11121a38 37%,#11121ada 74%,#11121a 100%);
-}
-@media (min-aspect-ratio: 4/3) {
-  .deck-stage:is([data-scene="overview"],[data-scene="asf"]) {
-    background-position: right -70px center,center,center;
-    background-size: min(62vw,720px) auto,auto,auto;
-  }
-  .deck-mode :is([data-deck-card="overview"],[data-deck-card="asf"])[data-deck-active] {
-    background: linear-gradient(90deg,#11121ae0,#11121aa0 54%,#11121a42);
-  }
-}
-@media (max-height: 550px) and (max-aspect-ratio: 4/3) {
-  .deck-stage:is([data-scene="overview"],[data-scene="asf"]) {
-    background-size: min(72vw,430px) auto,auto,auto;
-    background-position: center 48px,center,center;
-  }
+  background: linear-gradient(180deg,transparent 22%,#120e1a28 45%,#120e1a5c);
 }
 
 /* Year archive: a matte, printed-style dial instead of the old hourglass. */

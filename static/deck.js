@@ -11,6 +11,11 @@
   const openLink = find("deckLink");
   const hint = find("deckHint");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const effects = find("deckEffects");
+  const preferenceKey = "steam-deck-effects";
+  let richEffects = false;
+  try { richEffects = localStorage.getItem(preferenceKey) === "full"; } catch {}
+  const motionOn = () => richEffects && !reduced.matches;
   const AUTO_DELAY = 10_000;
   const autoButton = find("deckAuto");
   const autoFill = find("deckAutoFill");
@@ -64,7 +69,7 @@
     const scene = enabled ? cards[index].id : "";
     stage.dataset.scene = scene;
     stage.toggleAttribute("data-paused", document.hidden || dialog.open);
-    if (scene !== "overview" || reduced.matches || document.hidden || dialog.open) {
+    if (scene !== "overview" || !motionOn() || document.hidden || dialog.open) {
       background.pause();
       return;
     }
@@ -83,7 +88,21 @@
   }
 
   background.addEventListener("playing", () => background.setAttribute("data-playing", ""));
-  reduced.addEventListener("change", updateScene);
+  function applyEffects() {
+    document.documentElement.classList.toggle("deck-fx", motionOn());
+    effects.setAttribute("aria-pressed", String(motionOn()));
+    effects.textContent = motionOn() ? "Ефекти: повні" : "Ефекти: легкі";
+    if (!motionOn()) {
+      animation?.cancel();
+      if (background.firstChild) {
+        background.pause();
+        background.replaceChildren();
+        background.removeAttribute("data-playing");
+        background.load();
+      }
+    }
+    scheduleAuto();
+  }
 
   function scheduleAuto() {
     updateScene();
@@ -94,7 +113,7 @@
     const editing = cards[index].card.contains(focused)
       && focused.matches("input,select,textarea,[contenteditable]");
     if (!enabled || !autoPlay || dialog.open || document.hidden || editing) return;
-    if (!reduced.matches && autoFill.animate) {
+    if (motionOn() && autoFill.animate) {
       autoProgress = autoFill.animate(
         [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
         { duration: AUTO_DELAY, easing: "linear", fill: "forwards" }
@@ -112,7 +131,7 @@
     });
     find("deckCount").textContent = number(index) + " / " + number(cards.length - 1);
     find("deckName").textContent = cards[index].title;
-    if (!reduced.matches && direction && cards[index].card.animate) {
+    if (motionOn() && direction && cards[index].card.animate) {
       animation = cards[index].card.animate([
         { transform: "translate3d(" + direction * 6 + "%, 0, 0) scale(1.01)", opacity: .18 },
         { transform: "none", opacity: 1 },
@@ -206,6 +225,15 @@
     autoPlay = !autoPlay;
     scheduleAuto();
   });
+  effects.addEventListener("click", () => {
+    richEffects = !richEffects;
+    try { localStorage.setItem(preferenceKey, richEffects ? "full" : "lite"); } catch {}
+    applyEffects();
+  });
+  reduced.addEventListener("change", () => {
+    effects.disabled = reduced.matches;
+    applyEffects();
+  });
   document.addEventListener("visibilitychange", scheduleAuto);
   main.addEventListener("focusin", scheduleAuto);
   main.addEventListener("focusout", () => queueMicrotask(scheduleAuto));
@@ -268,5 +296,7 @@
       next(dx < 0 ? 1 : -1);
     });
   }
+  effects.disabled = reduced.matches;
+  applyEffects();
   syncRoute();
 })();

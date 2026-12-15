@@ -147,41 +147,94 @@
 .deck-mode .deck-option[aria-current="true"] { border-color: #e1b8ff; background: radial-gradient(circle at 38% 25%,#73478e,#39234c 78%); }
 .deck-mode .deck-option strong { max-width: 90%; overflow-wrap: anywhere; }
 
-/* The overview keeps its rings; history and farm use softer, offset contours. */
-.deck-mode [data-deck-card="overview"] {
-  background-image: linear-gradient(180deg,#110c19b3 0%,#1711232e 50%,#120d1a 100%),
-    repeating-radial-gradient(ellipse at 91% 33%,#e4c6ff16 0 1px, transparent 2px 20px),
-    radial-gradient(ellipse at 87% 29%,#8453b3 0%,#392451 39%,#140e1e 75%);
+/* Scene art stays behind the scrolling content and only exists in poster mode. */
+.deck-stage { display: none; }
+.deck-mode .deck-stage {
+  display: block; position: absolute; inset: 0; z-index: -1;
+  overflow: hidden; pointer-events: none; background: #100d19;
 }
+.deck-stage video { display: none; }
+.deck-stage[data-scene="overview"] {
+  background: center 26% / cover no-repeat url("https://cdn.fastly.steamstatic.com/steamcommunity/public/images/items/1263950/da538bac62ee5e233cd82bb75b0d3c47ba0cdc03.jpg"),
+    radial-gradient(ellipse at 76% 28%, #60468a, #171020 62%, #100d19);
+}
+.deck-stage[data-scene="overview"] video {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 26%;
+  opacity: 0; transition: opacity .35s ease;
+}
+.deck-stage[data-scene="overview"] video[data-playing] { opacity: 1; }
+.deck-mode [data-deck-card="overview"][data-deck-active] {
+  background: linear-gradient(180deg,#0c0a15ba 0%,#1310231c 25%,#140e23aa 56%,#100c18f2 100%);
+}
+
+/* Year archive: an angled chart grid with a soft horizon of amber light. */
+.deck-stage[data-scene="history"] {
+  background: radial-gradient(ellipse at 16% 25%, #9b5d5147, transparent 52%),
+    radial-gradient(ellipse at 82% 62%, #58397e95, transparent 57%), #151021;
+}
+.deck-stage[data-scene="history"]::before {
+  content: ""; position: absolute; inset: 7% -35% -15%; opacity: .72;
+  background: repeating-linear-gradient(90deg,#c999dd2b 0 1px,transparent 1px 42px),
+    repeating-linear-gradient(0deg,#c999dd26 0 1px,transparent 1px 42px);
+  transform: perspective(540px) rotateX(41deg) rotateZ(-12deg);
+  mask-image: linear-gradient(180deg,transparent,#000 27%,#000 61%,transparent 91%);
+  animation: deck-grid 13s linear infinite;
+}
+@keyframes deck-grid { to { background-position: 42px 0, 0 42px; } }
+.deck-stage[data-scene="history"]::after {
+  content: ""; position: absolute; inset: 8% 0 auto; height: 42%;
+  background: radial-gradient(ellipse at 30% 58%,#ffbd9277,transparent 64%);
+  mix-blend-mode: screen; opacity: .38;
+  animation: deck-afterglow 8s ease-in-out infinite alternate;
+}
+@keyframes deck-afterglow { to { opacity: .75; transform: translate(7%,5%); } }
+
+/* Farm: a quiet mint telemetry sweep rings out from the upper-right. */
+.deck-stage[data-scene="asf"] {
+  background: radial-gradient(ellipse at 75% 25%,#2a635d96,transparent 63%),
+    radial-gradient(ellipse at 8% 73%,#4b3960,transparent 52%),#111520;
+}
+.deck-stage[data-scene="asf"]::before, .deck-stage[data-scene="asf"]::after {
+  content: ""; position: absolute; width: min(138vw, 820px); aspect-ratio: 1;
+  top: 32%; left: 72%; translate: -50% -50%; border-radius: 50%;
+}
+.deck-stage[data-scene="asf"]::before {
+  background: repeating-radial-gradient(circle,#8bebcb3b 0 1px,transparent 2px 38px),
+    linear-gradient(90deg,transparent 49.8%,#86e4cb3b 50%,transparent 50.2%),
+    linear-gradient(0deg,transparent 49.8%,#86e4cb3b 50%,transparent 50.2%);
+  mask-image: radial-gradient(circle,#000 25%,transparent 70%);
+}
+.deck-stage[data-scene="asf"]::after {
+  background: conic-gradient(transparent 72%,#52dbc42a 95%,#7af7d869 99%,transparent 100%);
+  mask-image: radial-gradient(circle,transparent 2%,#000 12%,transparent 69%);
+  animation: deck-sweep 12s linear infinite;
+}
+@keyframes deck-sweep { to { rotate: 1turn; } }
 .deck-mode [data-deck-active]:is([data-deck-card="history"], [data-deck-card="asf"]) {
-  background-color: #120e1a;
-  background-image:
-    linear-gradient(180deg, #110c1955 0%, #17112340 42%, #120d1a 100%),
-    repeating-radial-gradient(ellipse at var(--poster-focus), #dec0fc10 0 1px, transparent 2px 28px),
-    radial-gradient(ellipse at var(--poster-focus), var(--poster-light) 0%, #342243 37%, #140e1e 76%);
+  background: linear-gradient(180deg,#110d1ba3 0%,#110d1b28 25%,#100c18b8 62%,#100c18f5 100%);
 }
-.deck-mode [data-deck-card="history"] {
-  --poster-focus: 14% 15%;
-  --poster-light: #74499b;
-}
-.deck-mode [data-deck-card="asf"] {
-  --poster-focus: 92% 48%;
-  --poster-light: #664b90;
+
+.deck-picking .deck-stage::before, .deck-picking .deck-stage::after,
+.deck-stage[data-paused]::before, .deck-stage[data-paused]::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-stage::before, .deck-stage::after { animation: none !important; }
+  .deck-stage[data-scene="overview"] video { display: none; }
 }
 
 /* The selected leader's official Steam artwork sets the scene. */
 .deck-mode .leaderboard-scene[data-deck-active] {
   padding-inline: max(17px,calc((100vw - 650px) / 2));
   background-color: #140e1d;
-  background-image: linear-gradient(180deg,#110b18b8 0%,#110b1833 23%,#150d2170 47%,#100b17ed 82%,#100b17),
+  background-image: radial-gradient(ellipse at 53% 34%,transparent 19%,#0a07133f 64%,#0c081857 100%),
+    linear-gradient(180deg,#110b18b8 0%,#110b182e 23%,#150d2170 47%,#100b17ed 82%,#100b17),
     var(--poster-art,none);
-  background-size: cover,cover;
-  background-position: center,center 24%;
+  background-size: cover,cover,cover;
+  background-position: center,center,center 24%;
   background-repeat: no-repeat;
 }
 .deck-mode .leaderboard-scene[data-scene="portrait"][data-deck-active] {
-  background-size: cover, max(60%, 360px) auto;
-  background-position: center, center top;
+  background-size: cover, cover, max(60%, 360px) auto;
+  background-position: center, center, center top;
 }
 .deck-mode .leaderboard-scene[data-scene="neutral"][data-deck-active] {
   background-image: linear-gradient(145deg,#21182d,#100b17 80%);

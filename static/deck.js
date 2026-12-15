@@ -2,6 +2,9 @@
   "use strict";
   const find = id => document.getElementById(id);
   const main = document.querySelector("main");
+  const stage = find("deckStage");
+  const background = stage.querySelector("video");
+  const steamArt = "https://cdn.fastly.steamstatic.com/steamcommunity/public/images/items/1263950/";
   const bar = find("deckBar");
   const dialog = find("deckPicker");
   const ring = find("deckRing");
@@ -57,7 +60,33 @@
   const route = /^#cards(?:\/([a-z]+))?$/;
   const number = i => String(i + 1).padStart(2, "0");
 
+  function updateScene() {
+    const scene = enabled ? cards[index].id : "";
+    stage.dataset.scene = scene;
+    stage.toggleAttribute("data-paused", document.hidden || dialog.open);
+    if (scene !== "overview" || reduced.matches || document.hidden || dialog.open) {
+      background.pause();
+      return;
+    }
+    if (!background.firstChild) {
+      for (const [file, type] of [
+        ["4d466f77edf3265a253fba79d47bc91a37e34920.webm", "video/webm"],
+        ["248954cba9bc08b6e16c676f5c1814ff823af907.mp4", "video/mp4"],
+      ]) {
+        const source = document.createElement("source");
+        source.src = steamArt + file;
+        source.type = type;
+        background.append(source);
+      }
+    }
+    if (background.paused) background.play().catch(() => {});
+  }
+
+  background.addEventListener("playing", () => background.setAttribute("data-playing", ""));
+  reduced.addEventListener("change", updateScene);
+
   function scheduleAuto() {
+    updateScene();
     clearTimeout(autoTimer);
     autoProgress?.cancel();
     autoButton.setAttribute("aria-pressed", String(autoPlay));
